@@ -32,18 +32,19 @@
     background:rgba(20,0,42,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .brand{position:relative;display:flex;align-items:center;gap:8px;font-family:"Trebuchet MS",sans-serif;font-weight:900;font-size:1.25rem;
     letter-spacing:.5px;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none}
-  .logo-mic{display:inline-block;filter:drop-shadow(0 0 6px rgba(255,213,74,.7));animation:micshine 4.5s ease-in-out infinite}
+  .logo-mic{display:inline-block;filter:drop-shadow(0 0 6px rgba(255,213,74,.7));animation:micshine 6s ease-in-out infinite}
   /* text auriu-roz-cyan cu o reflexie albă care trece periodic peste litere */
   .logo-text{
     background:
       linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 160% 0/250% 100% no-repeat,
-      linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));
+      linear-gradient(90deg,var(--gold),var(--pink),var(--cyan),var(--gold)) 0 0/200% 100% repeat-x;
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 10px rgba(255,46,147,.35));animation:sheen 4.5s ease-in-out infinite}
-  @keyframes sheen{0%{background-position:160% 0,0 0}45%,100%{background-position:-60% 0,0 0}}
+    filter:drop-shadow(0 0 10px rgba(255,46,147,.35));animation:flow 6s linear infinite}
+  /* gradientul curge continuu (se repetă fără cusătură), iar reflexia albă trece peste el la fiecare ciclu */
+  @keyframes flow{0%{background-position:160% 0,0 0}45%{background-position:-60% 0,90% 0}100%{background-position:-60% 0,200% 0}}
   @keyframes micshine{0%,100%{transform:none}40%{transform:rotate(-8deg) scale(1.12)}50%{transform:rotate(6deg) scale(1.12)}60%{transform:none}}
   .brand::before,.brand::after{content:"✦";position:absolute;color:#fff;text-shadow:0 0 8px var(--gold),0 0 14px var(--gold);opacity:0;pointer-events:none;
-    animation:glint 4.5s ease-in-out infinite}
+    animation:glint 6s ease-in-out infinite}
   .brand::before{left:4px;top:-4px;font-size:.8rem}
   .brand::after{right:-8px;top:-6px;font-size:1.05rem;animation-delay:.18s}
   @keyframes glint{0%,30%{opacity:0;transform:scale(.2) rotate(0)}42%{opacity:1;transform:scale(1.15) rotate(45deg)}55%,100%{opacity:0;transform:scale(.2) rotate(90deg)}}
