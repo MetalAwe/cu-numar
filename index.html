@@ -190,6 +190,27 @@
   .setrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
   footer{text-align:center;color:var(--muted);font-size:.78rem;padding:4px 16px 70px}
 
+  /* ---------- Revoluția Salamului ---------- */
+  body.salam{--pink:#ff3350;--bg2:#5c0b2a}
+  .salring{position:absolute;width:212px;height:212px;border-radius:50%;pointer-events:none;display:none;
+    border:10px solid #b8263c;outline:3px dashed rgba(255,225,230,.75);outline-offset:-9px;opacity:.4;transform:scale(.9);
+    box-shadow:inset 0 0 0 4px rgba(255,190,200,.25);transition:transform .3s ease-out,opacity .3s ease-out}
+  body.rhythm .salring{display:block}
+  .stage.beat .salring{transform:scale(1.06);opacity:1;transition:none}
+  .combo{font-weight:900;font-size:.95rem;color:#ffc2ca;margin:-4px 0 10px;font-variant-numeric:tabular-nums}
+  .combo b{color:var(--gold)}
+  .float.perfect{color:var(--green)}
+  .float.good{color:#fff}
+  .float.miss{color:#ff8a96;font-size:1.05rem}
+  .revo{margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,51,80,.2),rgba(255,213,74,.1));border:1px solid rgba(255,90,110,.65)}
+  .revo.done{border-color:rgba(93,255,160,.6)}
+  .revohead{display:flex;gap:12px;align-items:center}
+  .revoic{font-size:40px}
+  .revohead b{display:block;font-size:1.1rem}
+  .revohead small{color:var(--muted);font-size:.78rem}
+  .revo ul{margin:10px 0 0;padding-left:18px;font-size:.85rem;line-height:1.55;color:rgba(255,255,255,.88)}
+  .revo .primary{background:linear-gradient(90deg,#d61f3c,#ff7a3d)}
+
   /* ---------- Telefon ---------- */
   @media (max-width:820px){
     .layout{grid-template-columns:1fr;margin-top:12px;gap:12px;padding:0 10px}
@@ -241,12 +262,13 @@
       <span class="pill" title="Venit pe secundă">⚡ <b id="cps">0</b> /sec</span>
       <span class="pill" title="Câștig pe click">👆 <b id="cpc">1</b> /click</span>
     </div>
-    <div class="stage"><div class="spot"></div><button id="mic" type="button" aria-label="Cântă (tasta Space)">🎤</button></div>
+    <div class="stage"><div class="spot"></div><div class="salring"></div><button id="mic" type="button" aria-label="Cântă (tasta Space)">🎤</button></div>
+    <div class="combo" id="combo" aria-live="off" hidden></div>
     <div class="hypehead"><span>🔥 HYPE</span><span id="hypelbl">Dă click rapid!</span></div>
     <div class="hype" role="progressbar" aria-label="Hype" aria-valuemin="0" aria-valuemax="100"><div id="hypebar"></div></div>
     <div class="fx" id="fx" aria-live="polite"></div>
     <p class="fan" id="fan">„Hai, dă-i drumul, nea!”</p>
-    <p class="hint">Apasă <kbd>Space</kbd> ca să cânți</p>
+    <p class="hint" id="hint">Apasă <kbd>Space</kbd> ca să cânți</p>
   </section>
 
   <section class="card panel" aria-label="Magazin">
@@ -279,6 +301,17 @@
         <button class="primary" id="prestBtn" type="button">Lansează un album nou 💿</button>
         <small class="note">Banii și cumpărăturile se resetează. Discurile, upgrade-urile permanente și realizările rămân.</small>
       </div>
+      <div class="revo" id="revo">
+        <div class="revohead"><span class="revoic">🍖</span><div><b>Revoluția Salamului</b><small>Upgrade special, o singură dată · schimbă felul în care se joacă</small></div></div>
+        <ul>
+          <li>Nu mai dai click la nimereală: <b>cânți pe ritm</b>. Inelul de salam din jurul microfonului pulsează pe beat.</li>
+          <li>Click-urile valorează <b>x3</b>. Loviturile <b>PERFECTE</b> pe beat cresc un combo de până la <b>x5</b>.</li>
+          <li>Pe lângă ritm (sau de două ori pe același beat) primești doar jumătate și pierzi combo-ul.</li>
+          <li>Venitul pasiv crește cu <b>+50%</b>, permanent.</li>
+        </ul>
+        <button class="primary" id="revoBtn" type="button">Pornește revoluția · 8 💿</button>
+        <small class="note" id="revoNote"></small>
+      </div>
       <h3>Upgrade-uri permanente <small id="pavail"></small></h3>
       <div class="list" id="pshop"></div>
     </div>
@@ -308,6 +341,7 @@
     <dl class="stats" id="statsList"></dl>
     <div class="setrow"><span>Efecte sonore</span><button class="btn" type="button" id="setSfx"></button></div>
     <div class="setrow"><span>Muzică 8-bit</span><button class="btn" type="button" id="setMusic"></button></div>
+    <div class="setrow" id="rowRhythm" hidden><span>Mod ritm 🍖 <small class="muted">(oprit = fără bonusul x3 la click)</small></span><button class="btn" type="button" id="setRhythm"></button></div>
     <div class="setrow"><span>Șterge tot progresul</span><button class="btn danger" type="button" id="reset">Resetează</button></div>
     <div class="dlgbtns"><button class="btn" value="close">Închide</button></div>
   </form>
@@ -408,15 +442,22 @@ const achs = [
   {ic:'🛍️', n:'Ai cumpărat 200 de lucruri', c:s=>Object.values(s.own).reduce((a,b)=>a+b,0)>=200},
   {ic:'🎻', n:'Echipă completă (câte unul din fiecare venit pasiv)', c:s=>items.filter(i=>i.type==='cps').every(i=>(s.own[i.id]||0)>=1)},
   {ic:'👑', n:'Ai ajuns Împăratul Manelelor', c:s=>s.total>=1e10},
+  {ic:'🍖', n:'Revoluția Salamului', c:s=>s.salam>=1},
+  {ic:'🥁', n:'Combo 20 pe ritm', c:s=>(s.bestCombo||0)>=20},
+  {ic:'🎯', n:'Combo maxim pe ritm (40)', c:s=>(s.bestCombo||0)>=40},
 ];
 
 // ---------- Stare ----------
 const KEY='manele_tycoon_v1';
-let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,last:0,events:0,badEv:0,hit100:0};
+let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0};
 try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
 let hype=0, multTimer=0, mult=1, last=performance.now();
 let tm={click:0,cps:0,disc:0,out:0}; // timere pentru evenimente (secunde rămase)
 let buyQty=1, newAch=0, rankI=-1;
+// Revoluția Salamului: modul ritm
+let combo=0, lastBeatId=null, lastHit=0, beatPh=0, beatN=0, mBeats=[], lastPulseB=0;
+const REVO_COST=8;
+function rhythmOn(){ return !!(S.salam&&S.rhythm); }
 
 const $=id=>document.getElementById(id);
 const set=(el,t)=>{ if(el._t!==t){ el.textContent=t; el._t=t; } };   // scrie în DOM doar când se schimbă
@@ -428,8 +469,8 @@ const fmt=n=>{ if(n<1e4) return Math.floor(n).toLocaleString('ro-RO');
 // ---- Prestigiu: discuri de platină, +10% permanent la tot, per disc ----
 const discMult=()=>1+0.1*S.disc;
 const discGain=()=>Math.floor(Math.sqrt(Math.max(0,S.total-S.base)/1e6));
-const clickMul=()=>(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1);
-const cpsMul=()=>mult*discMult()*(1+0.25*lvl('cpsx'))*(tm.cps>0?4:1)*(tm.out>0?0:1);
+const clickMul=()=>(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1)*(rhythmOn()?3:1);
+const cpsMul=()=>mult*discMult()*(1+0.25*lvl('cpsx'))*(S.salam?1.5:1)*(tm.cps>0?4:1)*(tm.out>0?0:1);
 const perClick=()=>{ let v=1; items.forEach(i=>{ if(i.type==='click') v+=i.val*(S.own[i.id]||0); }); return v*clickMul(); };
 const perSec=()=>{ let v=0; items.forEach(i=>{ if(i.type==='cps') v+=i.val*(S.own[i.id]||0); }); return v*cpsMul(); };
 
@@ -504,6 +545,18 @@ function refresh(){
     set(r.c,maxed?'✔ MAX':pcost(p)+' 💿'); set(r.own,`${l}/${p.max}`);
     r.prog.style.width=(l/p.max*100)+'%';
   });
+  // Revoluția Salamului
+  const revoOk=!S.salam&&avail>=REVO_COST;
+  $('revo').classList.toggle('done',!!S.salam);
+  $('revoBtn').hidden=!!S.salam; $('revoBtn').disabled=!revoOk;
+  set($('revoNote'),S.salam?'🍖 Revoluția e în desfășurare! Modul ritm se poate opri din ⚙️ Setări.'
+    :revoOk?'Gata de pornire. Sfat: cu muzica pornită prinzi ritmul mai ușor.':`Ai nevoie de ${REVO_COST} 💿 de cheltuit (ai ${avail}).`);
+  $('rowRhythm').hidden=!S.salam; set($('setRhythm'),S.rhythm?'Pornit':'Oprit');
+  document.body.classList.toggle('rhythm',rhythmOn());
+  $('combo').hidden=!rhythmOn();
+  if(rhythmOn()){ const h=`🍖 Combo <b>${combo}</b> · x${(1+Math.min(combo,40)*.1).toFixed(1)}${combo>=40?' MAX':''}`;
+    if($('combo')._h!==h){ $('combo').innerHTML=h; $('combo')._h=h; } }
+  set($('hint'),rhythmOn()?'Cântă pe ritm: dă click (sau Space) când pulsează inelul.':'Apasă Space ca să cânți');
   set($('bPrest'),pg>=1?'+'+pg:pAfford?String(pAfford):'');
 
   // rang
@@ -531,9 +584,9 @@ function toast(t){
   requestAnimationFrame(()=>e.classList.add('show'));
   setTimeout(()=>{ e.classList.remove('show'); setTimeout(()=>e.remove(),300); },3200);
 }
-function floatText(x,y,t){
+function floatText(x,y,t,cls){
   const st=document.querySelector('.stage'), sr=st.getBoundingClientRect(), e=document.createElement('div');
-  e.className='float'; e.textContent=t;
+  e.className='float '+(cls||''); e.textContent=t;
   e.style.left=(x-sr.left)+'px'; e.style.top=(y-sr.top-20)+'px';
   st.appendChild(e); setTimeout(()=>e.remove(),900);
 }
@@ -589,6 +642,7 @@ const sfx={
   },
   buy(){ [523,659,784,1047].forEach((f,i)=>tone(f,.14,'triangle',.12,1,i*.06)); },
   no(){ tone(140,.2,'square',.08,.7); },
+  miss(){ tone(120,.12,'square',.06,.6); },
   spawn(){ tone(1568,.12,'sine',.1,1,0); tone(2093,.2,'sine',.1,1,.1); },
   cash(){ for(let i=0;i<8;i++) tone(1500+Math.random()*1500,.08,'square',.05,1.2,i*.05);
     tone(110,.25,'sine',.25,.4); },
@@ -627,6 +681,7 @@ function mNoise(t,dur,vol,hp){ const s=ac.createBufferSource(), f=ac.createBiqua
   s.connect(f).connect(g).connect(mGain); s.start(t); s.stop(t+dur); }
 function musicStep(t){
   const s=mStep%16, bar=(mStep>>4)%4; mStep++;
+  if(s%4===0){ mBeats.push(t); if(mBeats.length>6) mBeats.shift(); }   // beat-urile pentru modul ritm
   if(tm.out>0) return;                                   // fără curent, fără muzică
   const L=LEAD[bar][s]; if(L!=null) mNote('lead',mf(L),t,.2,.05);
   if(BASS[s]!==undefined) mNote('bass',mf(ROOT[bar]+BASS[s]),t,.22,.13);
@@ -653,7 +708,7 @@ function startMusic(){
     while(mNext<ac.currentTime+.15){ musicStep(mNext); mNext+=60/(118+hype*.25)/4; }
   },30);
 }
-function stopMusic(){ clearInterval(mTimer); mTimer=null; }
+function stopMusic(){ clearInterval(mTimer); mTimer=null; mBeats=[]; }
 function soundLabels(){
   $('mute').textContent=muted?'🔇':'🔊'; $('mute').setAttribute('aria-pressed',String(!muted));
   $('mute').title=muted?'Efecte sonore: oprite':'Efecte sonore: pornite';
@@ -682,13 +737,35 @@ function buy(it,n=1){
   sfx.buy(); const d=R[it.id].d; d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump');
   refresh(); save();
 }
+// cât de departe e click-ul de cel mai apropiat beat (secunde, cu semn) + id-ul beat-ului
+function beatInfo(){
+  if(mTimer&&ac&&mBeats.length){        // muzica pornită: beat-urile ei sunt referința
+    const nowA=ac.currentTime-(ac.outputLatency||ac.baseLatency||0); let best=null;
+    for(const b of mBeats){ const d=nowA-b; if(!best||Math.abs(d)<Math.abs(best.d)) best={d,id:'m'+Math.round(b*1000)}; }
+    return best;
+  }
+  const per=60/(118+hype*.25), ph=beatPh+(performance.now()-last)/1000/per;   // altfel: ceasul propriu
+  const f=ph-Math.floor(ph), n=beatN+Math.floor(ph);
+  return f<.5 ? {d:f*per,id:n} : {d:(f-1)*per,id:n+1};
+}
 $('mic').addEventListener('click',e=>{
-  const g=perClick(); S.money+=g; S.total+=g; S.clicks++;
-  hype=Math.min(100,hype+7); if(hype>=100) S.hit100=1; sfx.click();
+  let mulR=1, judge='';
+  if(rhythmOn()){
+    const bi=beatInfo(), ad=Math.abs(bi.d);
+    judge = bi.id===lastBeatId ? 'miss' : ad<=.09 ? 'perfect' : ad<=.17 ? 'good' : 'miss';  // un singur click per beat
+    if(judge!=='miss'){ lastBeatId=bi.id; lastHit=performance.now(); }
+    if(judge==='perfect') combo++; else if(judge==='miss') combo=0;
+    if(combo>(S.bestCombo||0)) S.bestCombo=combo;
+    mulR = judge==='miss' ? 1/6 : 1+Math.min(combo,40)*.1;   // pe lângă ritm: jumătate din valoarea veche
+  }
+  const g=perClick()*mulR; S.money+=g; S.total+=g; S.clicks++;
+  hype = judge==='miss' ? Math.max(0,hype-4) : Math.min(100,hype+(judge==='perfect'?12:7));
+  if(hype>=100) S.hit100=1;
+  judge==='miss' ? sfx.miss() : sfx.click();
   const b=$('mic'); b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),70);
   let x=e.clientX, y=e.clientY;
   if(!x&&!y){ const r=b.getBoundingClientRect(); x=r.left+r.width/2+(Math.random()-.5)*80; y=r.top+r.height/3; }
-  floatText(x,y,'+'+fmt(g));
+  floatText(x,y,({perfect:'PERFECT! ',good:'Bine ',miss:'Pe lângă… '}[judge]||'')+'+'+fmt(g),judge);
   if(S.clicks%25===0){ newFan(); rain(5); }
   refresh();
 });
@@ -764,6 +841,14 @@ function tick(now){
   hype=Math.max(0,hype-dt*18*(1-0.12*lvl('hype')));
   for(const k in tm) if(tm[k]>0) tm[k]=Math.max(0,tm[k]-dt);
   if(multTimer>0){ multTimer-=dt; if(multTimer<=0){ mult=1; toast('Bonusul s-a terminat.'); } }
+  // ritm: ceas propriu (muzica oprită) sau beat-urile programate de muzică; inelul pulsează pe beat
+  const per=60/(118+hype*.25); let pulse=false;
+  beatPh+=dt/per;
+  if(beatPh>=1){ beatN+=Math.floor(beatPh); beatPh-=Math.floor(beatPh); if(!(mTimer&&mBeats.length)) pulse=true; }
+  if(mTimer&&ac&&mBeats.length){ const nowA=ac.currentTime-(ac.outputLatency||ac.baseLatency||0);
+    for(const b of mBeats) if(b>lastPulseB&&b<=nowA){ lastPulseB=b; pulse=true; } }
+  if(pulse&&rhythmOn()){ const st=document.querySelector('.stage'); st.classList.add('beat'); setTimeout(()=>st.classList.remove('beat'),90); }
+  if(combo>0&&now-lastHit>per*2500) combo=0;   // ai sărit peste mai mult de 2 beat-uri
   updFx();
   document.documentElement.style.setProperty('--h',(hype/100).toFixed(2));
   $('hypebar').style.width=hype+'%';
@@ -787,15 +872,32 @@ $('prestBtn').onclick=async()=>{
      <p class="muted">Banii și cumpărăturile din magazin se resetează. Discurile, upgrade-urile permanente și realizările rămân.</p>`,'Lansează albumul');
   if(!ok) return;
   S.disc+=g; S.resets++; S.base=S.total; S.money=startMoney(); S.own={};
-  hype=0; mult=1; multTimer=0;
+  hype=0; mult=1; multTimer=0; combo=0;
   sfx.prestige(); rain(40,['💿','⭐','💶','🏆']); toast(`💿 Album lansat! Ai acum ${S.disc} discuri de platină (x${discMult().toFixed(1)})`);
   save(); refresh();
 };
+$('revoBtn').onclick=async()=>{
+  if(S.salam||S.disc-S.spent<REVO_COST){ sfx.no(); return; }
+  const ok=await ask('🍖 Pornești Revoluția Salamului?',
+    `<p>Jocul se schimbă: de acum <b>cânți pe ritm</b>. Click-urile valorează x3, iar loviturile perfecte pe beat cresc un combo de până la x5.</p>
+     <p>Click-urile pe lângă ritm valorează doar jumătate. Venitul pasiv crește cu +50%, permanent.</p>
+     <p class="muted">Costă ${REVO_COST} 💿. Modul ritm se poate opri oricând din ⚙️ Setări.</p>`,'Să înceapă revoluția!');
+  if(!ok) return;
+  S.spent+=REVO_COST; S.salam=1; S.rhythm=1; combo=0;
+  document.body.classList.add('salam'); sfx.prestige(); rain(40,['🍖','🎤','💶','🎶']);
+  const el=$('evt'); el.className='show';
+  el.innerHTML='<span class="em">🍖</span>REVOLUȚIA SALAMULUI A ÎNCEPUT! Cântă pe ritm: urmărește inelul care pulsează.';
+  clearTimeout(evtTimer); evtTimer=setTimeout(()=>el.classList.remove('show'),6500);
+  if(!musicOn) setTimeout(()=>toast('🎵 Sfat: pornește muzica, prinzi ritmul mai ușor.'),1500);
+  save(); refresh();
+};
+$('setRhythm').onclick=()=>{ S.rhythm=S.rhythm?0:1; combo=0; refresh(); save(); };
 // setări + statistici
 $('settingsBtn').onclick=()=>{
   const st=[['Lei câștigați în total',fmt(S.total)],['Lei câștigați în runda asta',fmt(Math.max(0,S.total-S.base))],['Click-uri',S.clicks.toLocaleString('ro-RO')],
     ['Bonusuri 💰 prinse',S.bonuses],['Întâmplări la petrecere',S.events],['Albume lansate',S.resets],['Discuri de platină',S.disc],
     ['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
+  if(S.salam) st.push(['Cel mai bun combo pe ritm 🍖',S.bestCombo||0]);
   $('statsList').innerHTML=st.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('settings').showModal();
 };
@@ -812,6 +914,7 @@ if(S.last && lvl('offline')>0){
   const el=Math.min((Date.now()-S.last)/1000,4*3600), off=perSec()*el*0.1*lvl('offline');
   if(off>=1){ S.money+=off; S.total+=off; setTimeout(()=>toast('🌙 Cât ai lipsit, ai făcut '+fmt(off)+' lei'),600); }
 }
+document.body.classList.toggle('salam',!!S.salam);
 buildShop(); refresh(); scheduleBonus(); scheduleEvent(); requestAnimationFrame(tick);
 </script>
 </body>
