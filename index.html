@@ -156,6 +156,7 @@ const pitems = [
   {id:'hype',   ic:'🔥', name:'Hype persistent',        desc:'Bara de hype scade cu 12% mai încet',       base:3, grow:2, max:5},
   {id:'bonus',  ic:'🤑', name:'Fani generoși',          desc:'Bonusuri 💰 cu 15% mai dese și +20% mai mari', base:3, grow:2, max:5},
   {id:'auto',   ic:'🕴️', name:'Bodyguard cu microfon',  desc:'Dă singur 0,5 click-uri/sec per nivel',     base:5, grow:2, max:5},
+  {id:'shield', ic:'🛡️', name:'Asigurare de petrecere', desc:'Evenimentele rele sunt cu 15% mai slabe și cu 5% mai rare per nivel', base:3, grow:2, max:5},
   {id:'offline',ic:'🌙', name:'Cântă și când dormi',    desc:'Venit offline: 10% per nivel, până la 4 ore', base:4, grow:2, max:5},
 ];
 const pcost=p=>Math.ceil(p.base*Math.pow(p.grow,lvl(p.id)));
@@ -372,15 +373,18 @@ const events = [
   {em:'📱', good:1, t:'Ești viral pe TikTok! Venit/sec x4, 20 secunde.', run(){ tm.cps=20; }},
   {em:'🍺', good:1, t:'Cumătrul a adus lada de bere! Hype la maxim.', run(){ hype=100; }},
   {em:'⭐', good:1, t:'Invitat special pe scenă! Totul e -30%, 25 secunde.', run(){ tm.disc=25; }},
-  {em:'🏠', good:0, t:'Vecinul bate în calorifer! Hype la zero.', run(){ hype=0; }},
-  {em:'🔌', good:0, t:'S-a luat curentul! Venitul pasiv e oprit 8 secunde.', run(){ tm.out=8; }},
-  {em:'🧾', good:0, t:'Impozit pe vilă! Pierzi 5% din bani.', run(){ S.money*=0.95; }},
+  {em:'🏠', good:0, t:'Vecinul bate în calorifer! Hype la zero.', run(){ hype*=1-sev(); return soft(); }},
+  {em:'🔌', good:0, t:'S-a luat curentul! Venitul pasiv e oprit 8 secunde.', run(){ tm.out=8*sev(); return soft(); }},
+  {em:'🧾', good:0, t:'Impozit pe vilă! Pierzi 5% din bani.', run(){ S.money*=1-0.05*sev(); return soft(); }},
 ];
+// Asigurarea de petrecere (prestigiu): evenimentele rele sunt mai slabe
+const sev=()=>1-0.15*lvl('shield');
+const soft=()=>lvl('shield')>0?` 🛡️ Asigurarea a atenuat paguba cu ${Math.round((1-sev())*100)}%.`:'';
 let evtTimer;
 function fireEvent(force){
   const pool=events.filter(e=>e.good||S.total>5000);
   const ev = force!==undefined ? events[force] : (()=>{ // 65% șanse de eveniment bun
-    const want=Math.random()<.65, p=pool.filter(e=>!!e.good===want); return (p.length?p:pool)[Math.random()*(p.length||pool.length)|0]; })();
+    const want=Math.random()<.65+0.05*lvl('shield'), p=pool.filter(e=>!!e.good===want); return (p.length?p:pool)[Math.random()*(p.length||pool.length)|0]; })();
   const extra=ev.run()||'';
   S.events++; if(!ev.good) S.badEv++;
   const el=$('evt'); el.className=(ev.good?'':'bad ')+'show';
