@@ -1,10 +1,10 @@
-# Manele Tycoon 🎤💰
+# Cu număr 🎤💰
 
 A clicker game inspired by Romanian manele culture, in a single HTML file with no dependencies.
 
 ## Play
 
-**Live:** https://metalawe.github.io/manele-tycoon/
+**Live:** https://metalawe.github.io/cu-numar/
 
 Or run it locally: open `index.html` in any modern browser (or serve the folder with e.g. `npx serve`).
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1a0033">
-<title>Manele Tycoon 🎤💰</title>
+<title>Cu număr 🎤💰</title>
 <style>
   :root{
     --gold:#ffd54a;--gold2:#ff9f1a;--bg1:#14002a;--bg2:#3f0a55;--pink:#ff2e93;--cyan:#27f0ff;--green:#5dffa0;--red:#ff5c6c;
@@ -154,6 +154,11 @@
   .item.mystery{border-style:dashed}
   .item.mystery .ic,.item.mystery .nm{opacity:.45}
   .item.max .c{color:var(--green)}
+  .item.u .ic{border-color:rgba(39,240,255,.4);background:rgba(39,240,255,.08)}
+  .item.u .nm{white-space:normal}
+  .item.u .c{font-size:.95rem}
+  .uph{margin:4px 0 8px}
+  #upgBox .list{margin-bottom:6px}
   .item.p .prog{height:4px}
   .item.p .prog i,.item.p.ok .prog i{background:var(--cyan)}
   .item.bump{animation:bump .25s}
@@ -290,7 +295,6 @@
   .skip:focus{left:12px}
   .tab svg{flex:none}
   @media (max-width:420px){
-    .lt2{display:none}
     .tabs{gap:2px;padding:8px 6px 0}
     .tab{font-size:.8rem;padding:10px 2px;gap:4px;min-width:0}
     .item{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:9px 10px 11px 8px;min-height:64px}
@@ -307,7 +311,7 @@
 <body>
 <a class="skip" id="skip" href="#tab-shop">Sari la magazin</a>
 <header class="topbar">
-  <div class="brand" id="logo" title="Click pe logo!"><span class="logo-mic">🎤</span><span class="logo-text">MANELE<span class="lt2"> TYCOON</span></span></div>
+  <div class="brand" id="logo" title="Click pe logo!"><span class="logo-mic">🎤</span><span class="logo-text">CU NUMĂR</span></div>
   <div class="mini" id="mini" aria-hidden="true">0 lei</div>
   <div class="tools">
     <button class="icon" id="mute" type="button" aria-label="Efecte sonore" title="Efecte sonore">🔊</button>
@@ -345,6 +349,11 @@
       <div class="toolbar">
         <span class="muted">Cumpără câte:</span>
         <div class="seg" id="qty"><button type="button" data-q="1" class="on">x1</button><button type="button" data-q="10">x10</button><button type="button" data-q="max">Max</button></div>
+      </div>
+      <div id="upgBox" hidden>
+        <h3 class="uph">Îmbunătățiri <small id="upgN"></small></h3>
+        <div class="list" id="upg"></div>
+        <h3 class="uph">Elemente</h3>
       </div>
       <div class="list" id="shop"></div>
     </div>
@@ -535,11 +544,19 @@ const achs = [
   {ic:'🍖', n:'Revoluția Salamului', c:s=>s.salam>=1},
   {ic:'🥁', n:'Combo 20 pe ritm', c:s=>(s.bestCombo||0)>=20},
   {ic:'🎯', n:'Combo maxim pe ritm (40)', c:s=>(s.bestCombo||0)>=40},
+  {ic:'🧰', n:'Prima îmbunătățire cumpărată', c:s=>Object.keys(s.up||{}).length>=1},
+  {ic:'🛠️', n:'10 îmbunătățiri într-o rundă', c:s=>Object.keys(s.up||{}).length>=10},
 ];
+
+// ---------- Îmbunătățiri pentru elementele din magazin ----------
+// fiecare element are 3 trepte care dublează ce produce; se deblochează la 10 / 25 / 50 bucăți deținute
+const UP_AT=[10,25,50], UP_COST=[40,600,15000], UP_NAME=['Cu manager nou','Cu bodyguard','Cu contract la Dubai'];
+const ups=items.flatMap(it=>UP_AT.map((at,t)=>({key:it.id+':'+t,it,t,at,cost:it.base*UP_COST[t],ic:it.ic,name:UP_NAME[t],
+  desc:`${it.name}: producție x2${it.type==='click'?' pe click':''} · de la ${at} deținute`})));
 
 // ---------- Stare ----------
 const KEY='manele_tycoon_v1';
-let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0};
+let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,up:{},last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0};
 try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
 let hype=0, multTimer=0, mult=1, last=performance.now();
 let tm={click:0,cps:0,disc:0,out:0,weak:0}; // timere pentru evenimente (secunde rămase)
@@ -561,8 +578,9 @@ const discMult=()=>1+0.1*S.disc;
 const discGain=()=>Math.floor(Math.sqrt(Math.max(0,S.total-S.base)/1e6));
 const clickMul=()=>(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1)*(tm.weak>0?0.5:1)*(rhythmOn()?3:1);
 const cpsMul=()=>mult*discMult()*(1+0.25*lvl('cpsx'))*(S.salam?1.5:1)*(tm.cps>0?4:1)*(tm.out>0?0:1);
-const perClick=()=>{ let v=1; items.forEach(i=>{ if(i.type==='click') v+=i.val*(S.own[i.id]||0); }); return v*clickMul(); };
-const perSec=()=>{ let v=0; items.forEach(i=>{ if(i.type==='cps') v+=i.val*(S.own[i.id]||0); }); return v*cpsMul(); };
+const upMul=it=>{ let m=1; UP_AT.forEach((_,t)=>{ if(S.up[it.id+':'+t]) m*=2; }); return m; };
+const perClick=()=>{ let v=1; items.forEach(i=>{ if(i.type==='click') v+=i.val*(S.own[i.id]||0)*upMul(i); }); return v*clickMul(); };
+const perSec=()=>{ let v=0; items.forEach(i=>{ if(i.type==='cps') v+=i.val*(S.own[i.id]||0)*upMul(i); }); return v*cpsMul(); };
 
 // cost pentru n bucăți și câte îți permiți (pentru x10 / Max)
 function costN(it,n){ const own=S.own[it.id]||0; let s=0;
@@ -587,7 +605,8 @@ function row(cls,ic,name,desc){
   set(r.ic,ic); set(r.nm,name); set(r.ds,desc); return r;
 }
 function buildShop(){
-  $('shop').innerHTML=''; $('pshop').innerHTML=''; $('ach').innerHTML='';
+  $('shop').innerHTML=''; $('pshop').innerHTML=''; $('ach').innerHTML=''; $('upg').innerHTML='';
+  ups.forEach(u=>{ const r=row('u',u.ic,u.name,u.desc); r.d.onclick=()=>buyUp(u); $('upg').appendChild(r.d); R['u_'+u.key]=r; });
   items.forEach(it=>{ const r=row('',it.ic,it.name,it.desc); r.d.onclick=()=>buy(it,qtyFor(it)); $('shop').appendChild(r.d); R[it.id]=r; });
   pitems.forEach(p=>{ const r=row('p',p.ic,p.name,p.desc); r.d.onclick=()=>buyP(p); $('pshop').appendChild(r.d); R['p_'+p.id]=r; });
   R.ach=achs.map(a=>{ const d=document.createElement('div'); d.className='ach'; d.title=a.n;
@@ -611,20 +630,29 @@ function refresh(){
     r.d.classList.toggle('ok',ok); r.d.classList.toggle('off',!ok);
     if(ok&&!mys){ afford++;
       // câștig pe leu: generatoarele contează la venitul pasiv, upgrade-urile de click la ~3 click-uri/sec
-      const eff=(it.type==='cps'?it.val*cM:it.val*kM*3)/cost(it); if(eff>bestEff){ bestEff=eff; bestIt=it; } }
+      const eff=(it.type==='cps'?it.val*upMul(it)*cM:it.val*upMul(it)*kM*3)/cost(it); if(eff>bestEff){ bestEff=eff; bestIt=it; } }
     set(r.c,(n>1?'x'+n+' · ':'')+fmt(c)+' lei');
     set(r.own,own?'ai '+own:'');
     set(r.meta,!own?'':it.type==='cps'
-      ? `produce ${fmt(it.val*own*cM)}/sec${cps>0?' · '+Math.round(it.val*own*cM/cps*100)+'%':''}`
-      : `+${fmt(it.val*own*kM)} la fiecare click`);
+      ? `produce ${fmt(it.val*own*upMul(it)*cM)}/sec${cps>0?' · '+Math.round(it.val*own*upMul(it)*cM/cps*100)+'%':''}`
+      : `+${fmt(it.val*own*upMul(it)*kM)} la fiecare click`);
     r.prog.style.width=Math.min(100,S.money/c*100)+'%';
     r.d.setAttribute('aria-label',mys?'Upgrade necunoscut':`${it.name}, ${it.desc}, ${fmt(c)} lei, ai ${own}`);
   });
+  // îmbunătățiri: apar când ai destule bucăți; arătăm cel mult 4, cele mai ieftine primele
+  const avUp=ups.filter(u=>!S.up[u.key]&&(S.own[u.it.id]||0)>=u.at).sort((a,b)=>a.cost-b.cost);
+  let upAfford=0;
+  ups.forEach(u=>{ const r=R['u_'+u.key], k=avUp.indexOf(u), show=k>=0&&k<4; r.d.hidden=!show; if(!show) return;
+    const ok=S.money>=u.cost; if(ok) upAfford++;
+    r.d.classList.toggle('ok',ok); r.d.classList.toggle('off',!ok); r.d.style.order=k;
+    set(r.c,fmt(u.cost)+' lei'); r.prog.style.width=Math.min(100,S.money/u.cost*100)+'%';
+    r.d.setAttribute('aria-label',`Îmbunătățire: ${u.name}. ${u.desc}, ${fmt(u.cost)} lei`); });
+  $('upgBox').hidden=!avUp.length; set($('upgN'),avUp.length>4?`încă ${avUp.length-4} în așteptare`:'');
   // un rând recomandat doar când ai de ales (cel puțin două la îndemână)
   bestPick=afford>=2?bestIt:null;
   if(bestPick){ const r=R[bestPick.id]; r.d.classList.add('best');
     r.d.setAttribute('aria-label',r.d.getAttribute('aria-label')+', recomandat'); }
-  set($('bShop'),afford?String(afford):'');
+  set($('bShop'),afford+upAfford?String(afford+upAfford):'');
   set($('dkMoney'),fmt(S.money)); set($('dkCpc'),fmt(cpc));
   $('mic').classList.toggle('nudge',S.clicks===0);
 
@@ -985,6 +1013,10 @@ function tick(now){
 function save(){ S.last=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 setInterval(save,5000);
 addEventListener('beforeunload',save);
+function buyUp(u){
+  if(S.up[u.key]||(S.own[u.it.id]||0)<u.at||S.money<u.cost){ sfx.no(); return; }
+  S.money-=u.cost; S.up[u.key]=1; sfx.buy(); toast(`${u.ic} ${u.it.name}: ${u.name} (x2)`); refresh(); save();
+}
 function buyP(p){
   const c=pcost(p);
   if(lvl(p.id)>=p.max || S.disc-S.spent<c){ sfx.no(); return; }
@@ -996,7 +1028,7 @@ $('prestBtn').onclick=async()=>{
     `<p>Primești <b>+${g} disc${g>1?'uri':''} de platină</b>, adică <b>+${g*10}%</b> permanent la tot venitul.</p>
      <p class="muted">Banii și cumpărăturile din magazin se resetează. Discurile, upgrade-urile permanente și realizările rămân.</p>`,'Lansează albumul');
   if(!ok) return;
-  S.disc+=g; S.resets++; S.base=S.total; S.money=startMoney(); S.own={};
+  S.disc+=g; S.resets++; S.base=S.total; S.money=startMoney(); S.own={}; S.up={};
   hype=0; mult=1; multTimer=0; combo=0;
   sfx.prestige(); rain(40,['💿','⭐','💶','🏆']); toast(`💿 Album lansat! Ai acum ${S.disc} discuri de platină (x${discMult().toFixed(1)})`);
   save(); refresh();

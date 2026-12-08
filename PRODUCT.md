@@ -8,13 +8,13 @@ web
 
 ## Stack
 
-Currently a single `index.html` with inline CSS and vanilla JavaScript, no dependencies and no build step. Confirmed: splitting into multiple files, or adding a framework or build step, is allowed when it helps. Hosted as a static site on GitHub Pages from the `main` branch root (https://metalawe.github.io/manele-tycoon/), so any build must still output static files there.
+Currently a single `index.html` with inline CSS and vanilla JavaScript, no dependencies and no build step. Confirmed: splitting into multiple files, or adding a framework or build step, is allowed when it helps. Hosted as a static site on GitHub Pages from the `main` branch root (https://metalawe.github.io/cu-numar/), so any build must still output static files there.
 
 ## Users
 
 Two audiences, weighted equally (confirmed):
 
-- **Course evaluation.** Manele Tycoon is a project for the Advanced Web Development course. The teacher grades it, and classmates try it.
+- **Course evaluation.** Cu număr is a project for the Advanced Web Development course. The teacher grades it, and classmates try it.
 - **Players who share it.** Romanians who know manele culture, playing a joke idle/clicker game in short sessions on phones and laptops, and sending the link to friends.
 
 ## Product Purpose
@@ -61,13 +61,13 @@ Open decisions (not confirmed by the user):
 
 ## Brand Commitments
 
-- Name: **Manele Tycoon**.
+- Name: **Cu număr**.
 - Voice: playful, affectionate humor about manele and Romanian party culture, written in colloquial Romanian. It's a joke, never mockery. The footer states it is made with affection for manele culture.
 - Real-person rule: the game riffs on the culture and its in-jokes (for example "salam") but does not name or impersonate real artists.
 
 ## Evidence on Hand
 
-- The live game at https://metalawe.github.io/manele-tycoon/ and its repository, github.com/MetalAwe/manele-tycoon.
+- The live game at https://metalawe.github.io/cu-numar/ and its repository, github.com/MetalAwe/cu-numar.
 - No player numbers, testimonials, reviews or press exist. Future work must not invent any.
 
 ## Product Principles
