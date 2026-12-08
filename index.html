@@ -69,7 +69,8 @@
   #evt.bad{background:linear-gradient(90deg,#ff6b6b,#ff9f1a)}
   #evt.show{top:14px}
   #evt .em{font-size:2rem;display:block}
-  #mute{position:absolute;right:14px;top:14px;z-index:6}
+  #mute,#music{position:absolute;right:14px;z-index:6}
+  #mute{top:14px} #music{top:46px}
   footer{text-align:center;opacity:.6;font-size:.8rem;padding:6px 0 24px;position:relative}
 </style>
 </head>
@@ -77,6 +78,7 @@
 <header>
   <h1>🎤 MANELE TYCOON 💰</h1>
   <button class="small" id="mute">🔊 Sunet</button>
+  <button class="small" id="music">🎵 Muzică: OFF</button>
   <div class="sub">De la nunta din bloc până la Arena Națională. Dă-i bani artistului!</div>
 </header>
 
@@ -327,10 +329,77 @@ const sfx={
   bad(){ [392,330,262,196].forEach((f,i)=>tone(f,.22,'sawtooth',.08,.9,i*.12)); },
   prestige(){ tone(80,.6,'sine',.3,.3); [392,494,587,784,988,1175].forEach((f,i)=>tone(f,.4,'sawtooth',.07,1,.1+i*.1)); }
 };
-function setMute(m){ muted=m; $('mute').textContent=m?'🔇 Mut':'🔊 Sunet';
+// ---------- Coloană sonoră 8-bit (secvențiator în Web Audio) ----------
+// Gama hijaz (A Bb C# D E F G), ritm sincopat 3+3+2, tobe darbuka-style.
+// Tempoul și straturile cresc odată cu hype-ul.
+let musicOn=false, gestured=false, mTimer=null, mStep=0, mNext=0, mGain=null, noiseBuf=null, pulse=null;
+try{ musicOn=localStorage.getItem(KEY+'_music')==='1'; }catch(e){}
+const mf=n=>440*Math.pow(2,n/12);              // n = semitonuri față de A4
+const LEAD=[ // 4 măsuri x 16 pași (null = pauză)
+  [7,null,null,7,8,7,5,null,4,null,1,null,0,null,null,null],
+  [5,null,5,4,5,7,null,8,7,null,5,4,1,null,0,null],
+  [7,null,8,7,5,null,4,null,5,null,4,1,0,null,null,null],
+  [0,1,4,5,7,null,8,7,5,4,1,null,0,null,0,null]];
+const ROOT=[-24,-24,-23,-24];                  // A A Bb A
+const BASS={0:0,3:12,6:7,8:0,11:12,14:7};
+function mNote(type,f,t,dur,vol){
+  const o=ac.createOscillator(), g=ac.createGain();
+  if(type==='bass') o.type='triangle'; else o.setPeriodicWave(pulse);
+  o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(mGain); o.start(t); o.stop(t+dur+.02);
+}
+function mKick(t){ const o=ac.createOscillator(), g=ac.createGain();
+  o.frequency.setValueAtTime(160,t); o.frequency.exponentialRampToValueAtTime(40,t+.14);
+  g.gain.setValueAtTime(.4,t); g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+  o.connect(g).connect(mGain); o.start(t); o.stop(t+.18); }
+function mNoise(t,dur,vol,hp){ const s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+  s.buffer=noiseBuf; f.type='highpass'; f.frequency.value=hp;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f).connect(g).connect(mGain); s.start(t); s.stop(t+dur); }
+function musicStep(t){
+  const s=mStep%16, bar=(mStep>>4)%4; mStep++;
+  if(tm.out>0) return;                                   // fără curent, fără muzică
+  const L=LEAD[bar][s]; if(L!=null) mNote('lead',mf(L),t,.2,.05);
+  if(BASS[s]!==undefined) mNote('bass',mf(ROOT[bar]+BASS[s]),t,.22,.13);
+  if(s===0||s===8||(s===6&&bar%2===1)) mKick(t);          // "dum"
+  if(s===4||s===12||(s===10&&bar===3)) mNoise(t,.09,.1,1500); // "tek"
+  if(s%2===0||hype>30) mNoise(t,.03,s%4===0?.05:.03,7000);    // hi-hat, 16-ime la hype mare
+  if(hype>70) mNote('arp',mf(ROOT[bar]+24+[0,4,7,12][s%4]),t,.08,.025); // arpegiu
+}
+function startMusic(){
+  if(mTimer||!musicOn||!gestured) return;
+  const a=ctx(); if(!a) return;
+  if(!mGain){
+    mGain=a.createGain(); mGain.gain.value=.55; mGain.connect(a.destination);
+    noiseBuf=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const N=32, re=new Float32Array(N), im=new Float32Array(N), duty=.25; // undă pătrată 25% (sunet NES)
+    for(let n=1;n<N;n++){ re[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*duty); im[n]=2/(n*Math.PI)*(1-Math.cos(n*Math.PI*duty)); }
+    pulse=a.createPeriodicWave(re,im);
+  }
+  mNext=a.currentTime+.08; mStep=0;
+  mTimer=setInterval(()=>{
+    if(!ac) return;
+    if(mNext<ac.currentTime-.2) mNext=ac.currentTime+.05;      // recuperare după lag
+    while(mNext<ac.currentTime+.15){ musicStep(mNext); mNext+=60/(118+hype*.25)/4; }
+  },30);
+}
+function stopMusic(){ clearInterval(mTimer); mTimer=null; }
+function setMute(m){ muted=m; if(m) stopMusic(); else startMusic(); $('mute').textContent=m?'🔇 Mut':'🔊 Sunet';
   try{ localStorage.setItem(KEY+'_mute',m?'1':'0'); }catch(e){} }
 $('mute').onclick=()=>{ setMute(!muted); if(!muted) sfx.buy(); };
 setMute(muted);
+function musicLabel(){ $('music').textContent=musicOn?'🎵 Muzică: ON':'🎵 Muzică: OFF'; }
+$('music').onclick=()=>{
+  musicOn=!musicOn; gestured=true; musicLabel();
+  try{ localStorage.setItem(KEY+'_music',musicOn?'1':'0'); }catch(e){}
+  musicOn ? startMusic() : stopMusic();
+};
+musicLabel();
+// browserele cer un gest al utilizatorului înainte de sunet: pornește muzica salvată la primul click/tastă
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{ if(!gestured){ gestured=true; startMusic(); } },{once:true}));
+document.addEventListener('visibilitychange',()=>{ document.hidden ? stopMusic() : startMusic(); });
 
 // ---------- Logica ----------
 function buy(it){
