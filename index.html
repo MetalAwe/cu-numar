@@ -90,6 +90,19 @@
     -webkit-user-select:none;user-select:none}
   #mic:hover{transform:scale(1.04)}
   #mic.hit{transform:scale(.88) rotate(-7deg)}
+  /* Barosan, sidekick-ul: rând propriu sub bara de hype (nu stă niciodată peste microfon); crește și se îmbracă odată cu averea totală */
+  .sidekick{display:flex;align-items:center;gap:12px;margin-top:12px;padding:8px 12px 8px 8px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);text-align:left}
+  .kick{flex:none;width:64px;height:64px;display:grid;place-items:end center;background:none;border:none;padding:0;cursor:pointer;touch-action:manipulation}
+  .kav{display:block;line-height:1;font-size:calc(var(--k,30)*1px);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:font-size .5s cubic-bezier(.16,1,.3,1);transform-origin:50% 100%}
+  .kick.pop .kav{animation:kpop .6s cubic-bezier(.16,1,.3,1)}
+  @keyframes kpop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:none}}
+  .kick:hover .kav{transform:rotate(-4deg)}
+  .ktxt{min-width:0;flex:1}
+  .kname{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:.84rem;font-weight:800}
+  .kname small{color:var(--gold);font-weight:800}
+  .kacc{font-size:.9rem;letter-spacing:2px;line-height:1.2;min-height:1.2em}
+  .kbub{display:block;min-height:2.6em;margin-top:2px;font-size:.8rem;font-style:italic;line-height:1.3;color:#ffe9a8;opacity:0;transition:opacity .25s}
+  .kbub.on{opacity:1}
   .float{position:absolute;pointer-events:none;font-weight:900;font-size:1.35rem;color:var(--gold);text-shadow:0 2px 6px #000;
     animation:up .9s ease-out forwards;z-index:5;white-space:nowrap;transform:translateX(-50%)}
   @keyframes up{to{transform:translate(-50%,-100px);opacity:0}}
@@ -302,7 +315,7 @@
     .item .nm{white-space:normal}
   }
   @media (prefers-reduced-motion:reduce){
-    body::before,.spot::after,.discic,#bonus,.logo-mic,.logo-text,.brand::before,.brand::after,#mic.nudge{animation:none}
+    body::before,.spot::after,.discic,#bonus,.logo-mic,.logo-text,.brand::before,.brand::after,#mic.nudge,.kick.pop .kav{animation:none}
     .fall{display:none}
     *{transition-duration:.01ms!important}
   }
@@ -334,6 +347,8 @@
     <div class="hypehead"><span>🔥 HYPE</span><span id="hypelbl">Dă click rapid!</span></div>
     <div class="hype" role="progressbar" aria-label="Hype" aria-valuemin="0" aria-valuemax="100"><div id="hypebar"></div></div>
     <div class="fx" id="fx" aria-live="polite"></div>
+    <div class="sidekick"><button class="kick" id="kick" type="button" aria-label="Barosan"><span class="kav" id="kav">🧔</span></button>
+      <div class="ktxt"><div class="kname"><b>Barosan</b><small id="kbonus"></small></div><span class="kacc" id="kacc" aria-hidden="true"></span><span class="kbub" id="kbub"></span></div></div>
     <p class="fan" id="fan">„Hai, dă-i drumul, nea!”</p>
     <p class="hint" id="hint">Apasă <kbd>Space</kbd> ca să cânți</p>
   </section>
@@ -620,8 +635,8 @@ const fmt=n=>{ if(n<1e4) return Math.floor(n).toLocaleString('ro-RO');
 // ---- Prestigiu: discuri de platină, +10% permanent la tot, per disc ----
 const discMult=()=>1+0.1*S.disc;
 const discGain=()=>Math.floor(Math.sqrt(Math.max(0,S.total-S.base)/1e6));
-const clickMul=()=>(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1)*(tm.weak>0?0.5:1)*(rhythmOn()?3:1);
-const cpsMul=()=>mult*discMult()*(1+0.25*lvl('cpsx'))*(S.salam?1.5:1)*(tm.cps>0?4:1)*(tm.out>0?0:1);
+const clickMul=()=>(1+hype/100)*mult*discMult()*kMul()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1)*(tm.weak>0?0.5:1)*(rhythmOn()?3:1);
+const cpsMul=()=>mult*discMult()*kMul()*(1+0.25*lvl('cpsx'))*(S.salam?1.5:1)*(tm.cps>0?4:1)*(tm.out>0?0:1);
 const upMul=it=>{ let m=1; UP_AT.forEach((_,t)=>{ if(S.up[it.id+':'+t]) m*=2; }); return m; };
 const perClick=()=>{ let v=1; items.forEach(i=>{ if(i.type==='click') v+=i.val*(S.own[i.id]||0)*upMul(i); }); return v*clickMul(); };
 const perSec=()=>{ let v=0; items.forEach(i=>{ if(i.type==='cps') v+=i.val*(S.own[i.id]||0)*upMul(i); }); return v*cpsMul(); };
@@ -640,6 +655,35 @@ const qtyFor=it=>buyQty==='max'?Math.max(1,maxAfford(it)):buyQty;
 const R={};
 let bestPick=null;
 const touchUI=matchMedia('(hover:none)').matches;
+
+// ---------- Barosan, sidekick-ul ----------
+// [lei câștigați în total, titlu, accesoriu nou, replici]
+const KS=[
+  [0,'Barosan, ucenic de bodyguard','',['Eu țin ușa, tu ții microfonul.','Șefu’, când ne dau și nouă un plic?']],
+  [1e3,'Barosan cu ochelari de soare','🕶️',['Ochelarii mei costă cât 3 nunți.','Noaptea se vede mai bine cu ei. Cred.']],
+  [5e4,'Barosan cu lanț de aur','⛓️',['Lanțul ăsta cântărește mai mult decât vocea ta.','Nu-l pune la spălat, e pe credit.']],
+  [1e6,'Barosan cu ceas și inele','⌚',['Ceasul merge exact la fix, e de la piață.','Cu inelele astea nu mai dau mâna cu nimeni.']],
+  [5e7,'Barosan cu BMW','🚗',['BMW-ul meu are boxe până și în oglinzi.','Ne vedem la semafor, la volum maxim.']],
+  [2e9,'Barosan, om de afaceri','💼',['Nu mai țin ușa. Acum o cumpăr.','Îmi trebuie un birou cu vedere la scenă.']],
+  [1e11,'Barosan cu vilă și leu','🏰',['Vila are piscină, leu și parcare pentru nași.','Pe mine mă cheamă Barosan, pe ceilalți îi cheamă cu numărul.']],
+  [1e13,'Barosan, Împăratul din umbră','👑',['Eu decid ce se cântă la nunțile din Univers.','Pe scenă ești tu, dar în umbră sunt eu.']]
+];
+let kStage=-1;
+const K_BONUS=.05;   // +5% la tot venitul pentru fiecare treaptă a lui Barosan
+const kStageOf=t=>{ let s=0; KS.forEach((x,i)=>{ if(t>=x[0]) s=i; }); return s; };
+const kMul=()=>1+K_BONUS*kStageOf(S.total);
+function say(txt,ms=3400){ const b=$('kbub'); b.textContent=txt; b.classList.add('on'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('on'),ms); }
+function kQuip(){ const q=KS[Math.max(0,kStage)][3]; say(q[Math.random()*q.length|0]); }
+function renderK(){
+  const s=kStageOf(S.total);
+  if(s===kStage) return;
+  const up=kStage>=0&&s>kStage; kStage=s;
+  $('kav').style.setProperty('--k',30+s*4);
+  set($('kacc'),KS.slice(1,s+1).map(x=>x[2]).slice(-4).join(''));
+  const bn=s?`+${Math.round(s*K_BONUS*100)}% venit`:'fără bonus încă'; set($('kbonus'),bn); $('kick').setAttribute('aria-label',KS[s][1]+', '+bn); $('kick').title=KS[s][1]+' · '+bn;
+  if(up){ const k=$('kick'); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop');
+    toast('🧔 '+KS[s][1]+' · +'+Math.round(s*K_BONUS*100)+'% venit'); say(KS[s][3][0],4200); sfx.ach(); }
+}
 function row(cls,ic,name,desc){
   const d=document.createElement('button'); d.type='button'; d.className='item '+cls;
   d.innerHTML=`<span class="ic"></span><span class="info"><b class="nm"></b><small class="ds"></small><small class="meta"></small></span>
@@ -735,6 +779,7 @@ function refresh(){
     :rhythmOn()?'Cântă pe ritm: dă click (sau Space) când pulsează inelul.':'Apasă Space ca să cânți · B cumpără recomandarea');
   set($('bPrest'),pg>=1?'+'+pg:pAfford?String(pAfford):'');
 
+  renderK();
   // rang
   let ci=0; ranks.forEach((x,i)=>{ if(S.total>=x[0]) ci=i; });
   if(rankI>=0&&ci>rankI){ toast('🎖️ Rang nou: '+ranks[ci][1]); sfx.ach(); }
@@ -954,6 +999,8 @@ addEventListener('keydown',e=>{
 });
 // bara de jos pe telefon: apare când microfonul iese din ecran și cântă la fel ca microfonul
 $('dock').onclick=()=>{ $('mic').click(); };
+$('kick').onclick=kQuip;
+setInterval(()=>{ if(!document.hidden&&!document.querySelector('dialog[open]')&&Math.random()<.6) kQuip(); },30000);
 if('IntersectionObserver' in window) new IntersectionObserver(([en])=>document.body.classList.toggle('dock',!en.isIntersecting)).observe($('mic'));
 $('skip').onclick=e=>{ e.preventDefault(); document.querySelector('.tab[aria-selected="true"]').focus(); };
 function newFan(){ const f=$('fan'); f.style.opacity=0; setTimeout(()=>{ f.textContent=fans[Math.random()*fans.length|0]; f.style.opacity=1; },300); }
@@ -962,7 +1009,7 @@ function spawnBonus(){
   const b=document.createElement('button'); b.id='bonus'; b.type='button'; b.textContent='🌯'; b.title='Shaorma de aur!'; b.setAttribute('aria-label','Shaorma de aur! Apasă repede');
   b.style.left=(5+Math.random()*80)+'vw'; b.style.top=(18+Math.random()*60)+'vh';
   b.onclick=()=>{
-    S.bonuses++; b.remove(); sfx.cash();
+    S.bonuses++; b.remove(); sfx.cash(); say('Shaorma?! Dă-mi și mie o jumătate!');
     if(Math.random()<.5){
       const gain=Math.max(100,perSec()*60+perClick()*30)*(1+0.2*lvl('bonus')); S.money+=gain; S.total+=gain;
       toast('🌯 Shaorma de aur! Un fan a aruncat cu bani: +'+fmt(gain)+' lei!'); rain(25,['🌯','💶','💵','🪙']);
@@ -1100,7 +1147,7 @@ $('setRhythm').onclick=()=>{ S.rhythm=S.rhythm?0:1; combo=0; refresh(); save(); 
 $('settingsBtn').onclick=()=>{
   const st=[['Lei câștigați în total',fmt(S.total)],['Lei câștigați în runda asta',fmt(Math.max(0,S.total-S.base))],['Click-uri',S.clicks.toLocaleString('ro-RO')],
     ['Shaorme de aur 🌯 prinse',S.bonuses],['Întâmplări la petrecere',S.events],['Albume lansate',S.resets],['Discuri de platină',S.disc],
-    ['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
+    ['Barosan: bonus la venit','+'+Math.round(kStageOf(S.total)*K_BONUS*100)+'%'],['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
   if(S.salam) st.push(['Cel mai bun combo pe ritm 🍖',S.bestCombo||0]);
   $('statsList').innerHTML=st.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('settings').showModal();
