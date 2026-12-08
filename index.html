@@ -550,9 +550,53 @@ const achs = [
 
 // ---------- Îmbunătățiri pentru elementele din magazin ----------
 // fiecare element are 3 trepte care dublează ce produce; se deblochează la 10 / 25 / 50 bucăți deținute
-const UP_AT=[10,25,50], UP_COST=[40,600,15000], UP_NAME=['Cu manager nou','Cu bodyguard','Cu contract la Dubai'];
-const ups=items.flatMap(it=>UP_AT.map((at,t)=>({key:it.id+':'+t,it,t,at,cost:it.base*UP_COST[t],ic:it.ic,name:UP_NAME[t],
-  desc:`${it.name}: producție x2${it.type==='click'?' pe click':''} · de la ${at} deținute`})));
+const UP_AT=[10,25,50], UP_COST=[40,600,15000];
+// fiecare element are propriile 3 îmbunătățiri: [nume, poantă]
+const UP_TXT={
+  mic1:[['Cablu nou, fără ecou','Nu mai bâzâie la refren'],['Burete pe microfon','Se aude și în ultimul rând'],['Microfon wireless (aproape)','Bateria ține până la a doua nuntă']],
+  chain:[['Încă un rând de verigi','Greutatea conduce'],['Pandantiv în formă de leu','Vezi leul, plătești dublu'],['Lanț vizibil din satelit','Reflexia deranjează aviația']],
+  ring:[['Inel și pe degetul mic','Niciun deget nu rămâne gol'],['Pecete cu monogramă','Semnezi cu pumnul'],['Mănușă de inele','Cântă și când dă mâna']],
+  glass:[['Rame mai late','Fața dispare, rămâne atitudinea'],['Lentile fumurii premium','Văd tot, nu mă vede nimeni'],['Ochelari cu LED-uri','Se văd de la Ploiești']],
+  teeth:[['Încă un dinte de aur','Zâmbetul cântărește mai greu'],['Aur de 24 de carate','Sună la fiecare cuvânt'],['Dantură din lingou','Stomatologul cere avans']],
+  boxe:[['Încă un etaj de boxe','Vecinii de sus aplaudă'],['Subwoofer cât o mașină','Vibrează și geamurile din cartierul vecin'],['Boxe cât cartierul','Se aude și la poștă']],
+  fur:[['Guler de vulpe','Transpirația e parte din costum'],['Blană lungă până la glezne','Pașii sună a bogăție'],['Blană cu aer condiționat','Iulie nu mai contează']],
+  shoes:[['Toc cu o treaptă în plus','Cu 3 cm mai sus, cu 30% mai respectat'],['Lac cu oglindă','Publicul își vede fața în ei'],['Pantofi cu pinteni','Se aud pașii de la scenă']],
+  rolex:[['Brățară cu un link în plus','Aproape la fel de grea'],['Cadran cu diamante (cubic zirconia)','Strălucește cu garanție de o lună'],['Ceas cu alarmă de nuntă','Sună exact la plicuri']],
+  diamond:[['Diamant mai mare','Nu mai încape în buzunar'],['Microfon cu certificat','Vine cu hârtie de la notar'],['Microfon din lingou de diamant','Se asigură separat de tine']],
+  acc:[['Burduf reparat cu scotch','Acum respiră și la refren'],['Acordeon cu butoane de sidef','Fiecare notă lucește'],['Acordeon electric','Nu mai obosește pe nunți de 3 zile']],
+  cousin:[['Căști luate de la piață','Aude măcar pe o ureche'],['Mixer cu 2 butoane în plus','Niciunul nu face nimic, dar arată bine'],['Laptop cu autotune pirat','Vărul a devenit producător']],
+  clar:[['Muștiuc nou','Nu mai scoate și aer pe lângă'],['Clarinet din argint','Sună a Balcani de lux'],['Clarinet cu efecte','Plânge exact când trebuie']],
+  dance:[['Rochie cu paiete în plus','Se vede din ultimul rând'],['Coregrafie cu ventilator','Părul zboară pe ritm'],['Dansatoare cu bis garantat','Nu pleacă până nu se termină plicul']],
+  grill:[['Cărbune de calitate','Fumul face reclamă'],['Mici cu muștar nelimitat','Coada se lungește singură'],['Grătar cu autoservire','Sarmale și la 3 dimineața']],
+  drum:[['Tobă cu tălpi noi','Bate cu mai mult curaj'],['Orgă cu 6 ritmuri','Toate sună a hora'],['Orgă cu autotune și lumini','Aduce și vecinii la dans']],
+  dj:[['Boxe de rezervă','Nunta nu rămâne fără sunet'],['Telecomandă de pornit nașii','Muzica vine la comandă'],['Setup cu fum și lasere','Mireasa plânge din greșeală']],
+  barber:[['Foarfecă de rezervă','Tunde și pe ritm'],['Scaun cu masaj','Clienții cer bis'],['Ședință la discreție','Tuns, bărbierit și un refren la pachet']],
+  taxi:[['Boxe în portbagaj','Toți șoferii pe aceeași melodie'],['Girofar cu lumini disco','Intri în trafic cu ritm'],['Flotă cu radio propriu','Ai stație și pe CB']],
+  wed:[['Încă 100 de invitați','Plicurile vin pe bandă'],['Masa nașilor prelungită','Toți au dat mai mult de atât'],['Nuntă cu două zile de petrecere','A treia zi, plicurile vin din rate']],
+  pension:[['Terasă mai mare','Mai încap cinci nunți odată'],['Piscină pentru nași','Ei intră, plicurile curg'],['Rezervări pe doi ani','Mirii sunt deja la prima poză']],
+  club:[['Glob disco de rezervă','Cade și el din când în când'],['Bar cu lumini de neon','Băuturile sunt mai scumpe cu stil'],['Loja VIP pe plajă','Nisipul e din import']],
+  yt:[['Titlu cu majuscule','Click-bait sănătos'],['Miniatură cu fața mare','Se vede și când stă degetul pe ecran'],['Playlist redat automat','Nu se mai oprește nici la 3 dimineața']],
+  streams:[['Comentariu de la un fan','Același text pe 500 de conturi'],['Trending în Diaspora','Din Madrid până în Torino'],['Reclame la fiecare 30 de secunde','Fiecare vizualizare costă extra']],
+  bmw:[['Jante mai lucioase','Se văd din trafic'],['Subwoofer în portbagaj','Mașina dansează singură'],['BMW cu lumini de bordel','Fix cum trebuie la semafor']],
+  tour:[['Autocar mai mare','Încap și bagajele cu cârnați'],['Concerte în Torino și Madrid','Românii din străinătate plătesc cu drag'],['Turneu cu bodyguard pentru plicuri','Nicio bancnotă nu se pierde pe drum']],
+  fest:[['Încă o scenă pe plajă','Nisipul vibrează'],['Zonă de camping VIP','Cortul costă cât un apartament'],['Foc de artificii la final','Se vede din Bulgaria']],
+  villa:[['Piscină încălzită','Leul face baie în apă caldă'],['Poartă cu lei de aur','Se deschide singură la refren'],['Vilă cu heliport','Vine și nașul cu elicopterul']],
+  karaoke:[['Microfon în plus pe masă','Nimeni nu mai așteaptă la coadă'],['Cântec comandat din farfurie','Prima strofă e gratis'],['Lanț de baruri cu franciză','Același refren, în trei orașe']],
+  label:[['Contract cu clauze mici','Nimeni nu citește ultima pagină'],['Studio cu autotune la discreție','Orice voce ajunge de aur'],['Distribuție în toate buticurile','Casetele ajung și la benzinării']],
+  cruise:[['Bufet cu sarmale la discreție','Pasagerii nu mai coboară'],['Scenă pe puntea de sus','Marea e și ea cu noi'],['Ancoră de aur','Se oprește oriunde i se cântă']],
+  arena:[['Încă un nivel de tribune','Toți cântă refrenul, mai ales cei din spate'],['Ecrane uriașe cu fața ta','Fiecare por, în 4K'],['Foc de artificii cu logo','Se vede și din Chitila']],
+  tv:[['Emisiune de dedicații','Mesajele de la 3 dimineața sunt hit'],['Clipuri non-stop cu aceleași trei fete','Rating sigur'],['Teleshopping cu aur','Vinde și lanțuri pe sfert de preț']],
+  sat:[['Antenă mai mare','Prinde manele și din Marte'],['Panou solar auriu','Funcționează și noaptea'],['Orbită deasupra Balcanilor','Fiecare țară plătește drepturi de autor']],
+  euro:[['Pirotehnie în plus','Juriul clipește de două ori'],['Costum cu aripi','Zboară până la votul final'],['Vot de la toți cei din diasporă','Zero puncte din Franța nu mai contează']],
+  moon:[['Cort sub craterele Lunii','Se aude din Pământ'],['Boxe cu ecou lunar','Refrenul se întoarce cu întârziere'],['Steag cu microfonul','Cucerit în numele manelelor']],
+  galaxy:[['Navă cu boxe pe laterale','Cântă și în vid'],['Plicuri din toate galaxiile','Moneda e redenumită în lei galactici'],['Public cu patru brațe','Aplaudă dublu']],
+  autotune:[['Crăpătură mai bună','Versiunea 2 a pirateriei'],['Plugin cu voce de robot','Nu se mai aude nicio notă falsă'],['Autotune la nivel de studio','Și strigătul pe stradă iese perfect']],
+  tiktok:[['Filtru cu urechi de pisică','Se răspândește cât ai clipi'],['Dans viral de 15 secunde','Toți copiii din cartier îl fac'],['Verificat cu bifă albastră','Brandurile încep să sune']],
+  hall:[['Statuie din aur cu microfon','Vizitatorii lasă plicuri'],['Sală cu acustica nașilor','Se aude mai bine ca la nuntă'],['Panteon cu cor de îngeri','Cântă refrenul din ceruri']]
+};
+const ups=items.flatMap(it=>UP_AT.map((at,t)=>{ const x=(UP_TXT[it.id]||[])[t]||['Îmbunătățire '+(t+1),'Mai bine, nu mai mult'];
+  return {key:it.id+':'+t,it,t,at,cost:it.base*UP_COST[t],ic:it.ic,name:x[0],
+    desc:`${x[1]} · ${it.name} x2`}; }));
 
 // ---------- Stare ----------
 const KEY='manele_tycoon_v1';
