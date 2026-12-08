@@ -160,8 +160,11 @@
   /* ---------- Suprapuneri: bonus, evenimente, toast, dialog ---------- */
   .fall{position:fixed;top:-40px;font-size:2rem;pointer-events:none;z-index:4;animation:fall 2.4s linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-  #bonus{position:fixed;font-size:60px;line-height:1;cursor:pointer;z-index:20;background:none;border:none;padding:6px;
-    animation:wob .5s infinite alternate;filter:drop-shadow(0 0 16px var(--gold))}
+  #bonus{position:fixed;font-size:64px;line-height:1;cursor:pointer;z-index:20;background:none;border:none;padding:6px;
+    animation:wob .5s infinite alternate;
+    filter:sepia(1) saturate(4) hue-rotate(2deg) brightness(1.2) drop-shadow(0 0 14px var(--gold)) drop-shadow(0 0 28px rgba(255,213,74,.7))}
+  #bonus::after{content:"✨";position:absolute;top:-4px;right:-6px;font-size:.38em;animation:twinkle .7s infinite alternate}
+  @keyframes twinkle{from{opacity:.2;transform:scale(.7)}to{opacity:1;transform:scale(1.2)}}
   @keyframes wob{to{transform:rotate(14deg) scale(1.15)}}
   #evt{position:fixed;top:-160px;left:50%;transform:translateX(-50%);z-index:40;width:max-content;max-width:min(92vw,520px);text-align:center;
     padding:12px 22px;border-radius:16px;font-weight:800;color:#2a0840;background:linear-gradient(90deg,#7dffb0,var(--gold));cursor:pointer;
@@ -388,7 +391,7 @@ const pitems = [
   {id:'start',  ic:'🎁', name:'Avans de la casa de discuri', desc:'Începi runda cu 1K / 10K / 100K / 1M / 10M lei', base:2, grow:2, max:5},
   {id:'cheap',  ic:'🏷️', name:'Reduceri la nuntă',      desc:'-4% la prețul tuturor cumpărăturilor',      base:4, grow:2, max:5},
   {id:'hype',   ic:'🔥', name:'Hype persistent',        desc:'Bara de hype scade cu 12% mai încet',       base:3, grow:2, max:5},
-  {id:'bonus',  ic:'🤑', name:'Fani generoși',          desc:'Bonusuri 💰 cu 15% mai dese și +20% mai mari', base:3, grow:2, max:5},
+  {id:'bonus',  ic:'🤑', name:'Fani generoși',          desc:'Shaorma de aur 🌯 cu 15% mai des și +20% mai mare', base:3, grow:2, max:5},
   {id:'auto',   ic:'🕴️', name:'Bodyguard cu microfon',  desc:'Dă singur 0,5 click-uri/sec per nivel',     base:5, grow:2, max:5},
   {id:'shield', ic:'🛡️', name:'Asigurare de petrecere', desc:'Evenimentele rele: -15% pagubă și -5% șanse per nivel', base:3, grow:2, max:5},
   {id:'offline',ic:'🌙', name:'Cântă și când dormi',    desc:'Venit offline: 10% per nivel, până la 4 ore', base:4, grow:2, max:5},
@@ -413,7 +416,7 @@ const achs = [
   {ic:'🤑', n:'1 milion de lei', c:s=>s.total>=1e6},
   {ic:'🏦', n:'1 miliard de lei', c:s=>s.total>=1e9},
   {ic:'🪗', n:'Ai o orchestră completă', c:s=>(s.own.acc||0)>=1&&(s.own.clar||0)>=1&&(s.own.drum||0)>=1},
-  {ic:'⭐', n:'Ai prins 5 bonusuri', c:s=>s.bonuses>=5},
+  {ic:'⭐', n:'Ai prins 5 shaorme de aur', c:s=>s.bonuses>=5},
   {ic:'🚗', n:'Ți-ai luat BMW-ul', c:s=>(s.own.bmw||0)>=1},
   {ic:'🏟️', n:'Arena Națională', c:s=>(s.own.arena||0)>=1},
   {ic:'📱', n:'Ești viral pe TikTok', c:s=>(s.own.tiktok||0)>=1},
@@ -429,8 +432,8 @@ const achs = [
   {ic:'🏪', n:'Primul upgrade de prestigiu', c:s=>s.spent>=1},
   {ic:'🧠', n:'Ai încercat tot din magazinul de prestigiu', c:s=>Object.keys(s.pu).length>=pitems.length},
   {ic:'🔥', n:'Hype la maxim', c:s=>s.hit100>=1},
-  {ic:'👀', n:'Ai prins 25 de bonusuri', c:s=>s.bonuses>=25},
-  {ic:'🧲', n:'Ai prins 100 de bonusuri', c:s=>s.bonuses>=100},
+  {ic:'👀', n:'Ai prins 25 de shaorme de aur', c:s=>s.bonuses>=25},
+  {ic:'🧲', n:'Ai prins 100 de shaorme de aur', c:s=>s.bonuses>=100},
   {ic:'🎭', n:'Prima întâmplare la petrecere', c:s=>s.events>=1},
   {ic:'🎊', n:'10 întâmplări la petrecere', c:s=>s.events>=10},
   {ic:'🎪', n:'50 de întâmplări la petrecere', c:s=>s.events>=50},
@@ -777,15 +780,15 @@ addEventListener('keydown',e=>{
 function newFan(){ const f=$('fan'); f.style.opacity=0; setTimeout(()=>{ f.textContent=fans[Math.random()*fans.length|0]; f.style.opacity=1; },300); }
 
 function spawnBonus(){
-  const b=document.createElement('button'); b.id='bonus'; b.type='button'; b.textContent='💰'; b.setAttribute('aria-label','Bonus! Apasă repede');
+  const b=document.createElement('button'); b.id='bonus'; b.type='button'; b.textContent='🌯'; b.title='Shaorma de aur!'; b.setAttribute('aria-label','Shaorma de aur! Apasă repede');
   b.style.left=(5+Math.random()*80)+'vw'; b.style.top=(18+Math.random()*60)+'vh';
   b.onclick=()=>{
     S.bonuses++; b.remove(); sfx.cash();
     if(Math.random()<.5){
       const gain=Math.max(100,perSec()*60+perClick()*30)*(1+0.2*lvl('bonus')); S.money+=gain; S.total+=gain;
-      toast('🤑 Un fan a aruncat cu bani: +'+fmt(gain)+' lei!'); rain(25);
+      toast('🌯 Shaorma de aur! Un fan a aruncat cu bani: +'+fmt(gain)+' lei!'); rain(25,['🌯','💶','💵','🪙']);
     } else {
-      const ev=bigEvents[Math.random()*bigEvents.length|0]; mult=ev.mult; multTimer=ev.dur; toast(ev.t); rain(20);
+      const ev=bigEvents[Math.random()*bigEvents.length|0]; mult=ev.mult; multTimer=ev.dur; toast('🌯 Shaorma de aur! '+ev.t); rain(20,['🌯','💶','✨']);
     }
     refresh();
   };
@@ -895,7 +898,7 @@ $('setRhythm').onclick=()=>{ S.rhythm=S.rhythm?0:1; combo=0; refresh(); save(); 
 // setări + statistici
 $('settingsBtn').onclick=()=>{
   const st=[['Lei câștigați în total',fmt(S.total)],['Lei câștigați în runda asta',fmt(Math.max(0,S.total-S.base))],['Click-uri',S.clicks.toLocaleString('ro-RO')],
-    ['Bonusuri 💰 prinse',S.bonuses],['Întâmplări la petrecere',S.events],['Albume lansate',S.resets],['Discuri de platină',S.disc],
+    ['Shaorme de aur 🌯 prinse',S.bonuses],['Întâmplări la petrecere',S.events],['Albume lansate',S.resets],['Discuri de platină',S.disc],
     ['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
   if(S.salam) st.push(['Cel mai bun combo pe ritm 🍖',S.bestCombo||0]);
   $('statsList').innerHTML=st.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
