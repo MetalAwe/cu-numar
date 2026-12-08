@@ -396,6 +396,26 @@ const items = [
   {id:'euro',  ic:'🌍', name:'Eurovision (cu pirotehnie)',desc:'+3.000.000 lei/sec',    type:'cps',   val:3000000,base:600000000},
   {id:'moon',  ic:'🚀', name:'Concert pe Lună',           desc:'+25.000.000 lei/sec',   type:'cps',   val:25000000,base:5000000000},
 ];
+items.push(
+  // + pe click
+  {id:'autotune',ic:'🎚️', name:'Autotune pirat',               desc:'+2 lei/click',          type:'click', val:2,       base:120},
+  {id:'shoes',   ic:'👞', name:'Pantofi lăcuiți cu toc',       desc:'+90 lei/click',         type:'click', val:90,      base:22000},
+  {id:'rolex',   ic:'⌚', name:'Rolex de la piață (aproape original)', desc:'+600 lei/click', type:'click', val:600,   base:300000},
+  {id:'diamond', ic:'💎', name:'Microfon cu diamante',         desc:'+1.000.000 lei/click',  type:'click', val:1000000, base:1500000000},
+  // + pe secundă
+  {id:'cousin',  ic:'🧑‍🎧', name:'Vărul la mixer',              desc:'+3 lei/sec',            type:'cps',   val:3,       base:150},
+  {id:'grill',   ic:'🥩', name:'Stand de mici și sarmale',     desc:'+60 lei/sec',           type:'cps',   val:60,      base:4500},
+  {id:'barber',  ic:'💈', name:'Frizerie cu manele pe boxă',   desc:'+300 lei/sec',          type:'cps',   val:300,     base:25000},
+  {id:'taxi',    ic:'🚕', name:'Flotă de taxiuri cu manele la maxim', desc:'+600 lei/sec',   type:'cps',   val:600,     base:70000},
+  {id:'pension', ic:'🏨', name:'Pensiune cu nunți în fiecare weekend', desc:'+2.500 lei/sec', type:'cps',  val:2500,    base:350000},
+  {id:'streams', ic:'📈', name:'Un milion de vizualizări',     desc:'+5.500 lei/sec',        type:'cps',   val:5500,    base:1000000},
+  {id:'fest',    ic:'🎪', name:'Festival de manele pe plajă',  desc:'+30.000 lei/sec',       type:'cps',   val:30000,   base:6000000},
+  {id:'karaoke', ic:'🍻', name:'Rețea de baruri karaoke',      desc:'+45.000 lei/sec',       type:'cps',   val:45000,   base:8000000},
+  {id:'cruise',  ic:'🛳️', name:'Croazieră cu manele pe Marea Neagră', desc:'+120.000 lei/sec', type:'cps', val:120000,  base:25000000},
+  {id:'sat',     ic:'🛰️', name:'Satelit propriu de manele',    desc:'+1.200.000 lei/sec',    type:'cps',   val:1200000, base:250000000},
+  {id:'galaxy',  ic:'🪐', name:'Turneu intergalactic',         desc:'+120.000.000 lei/sec',  type:'cps',   val:120000000,base:40000000000},
+  {id:'hall',    ic:'🏛️', name:'Panteonul Manelelor',          desc:'+600.000.000 lei/sec',  type:'cps',   val:600000000,base:300000000000},
+);
 items.sort((a,b)=>a.base-b.base);
 const ranks = [
   [0,'Cântăreț de bloc'],[500,'Vedeta nunților din cartier'],[10000,'Star pe TikTok'],
@@ -462,6 +482,11 @@ const achs = [
   {ic:'🛍️', n:'Ai cumpărat 200 de lucruri', c:s=>Object.values(s.own).reduce((a,b)=>a+b,0)>=200},
   {ic:'🎻', n:'Echipă completă (câte unul din fiecare venit pasiv)', c:s=>items.filter(i=>i.type==='cps').every(i=>(s.own[i.id]||0)>=1)},
   {ic:'👑', n:'Ai ajuns Împăratul Manelelor', c:s=>s.total>=1e10},
+  {ic:'💎', n:'Microfon cu diamante', c:s=>(s.own.diamond||0)>=1},
+  {ic:'🛰️', n:'Satelit propriu de manele', c:s=>(s.own.sat||0)>=1},
+  {ic:'🏛️', n:'Panteonul Manelelor', c:s=>(s.own.hall||0)>=1},
+  {ic:'🥩', n:'Stand de mici în fața scenei', c:s=>(s.own.grill||0)>=1},
+  {ic:'🍾', n:'100 de întâmplări la petrecere', c:s=>s.events>=100},
   {ic:'🍖', n:'Revoluția Salamului', c:s=>s.salam>=1},
   {ic:'🥁', n:'Combo 20 pe ritm', c:s=>(s.bestCombo||0)>=20},
   {ic:'🎯', n:'Combo maxim pe ritm (40)', c:s=>(s.bestCombo||0)>=40},
@@ -472,7 +497,7 @@ const KEY='manele_tycoon_v1';
 let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0};
 try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
 let hype=0, multTimer=0, mult=1, last=performance.now();
-let tm={click:0,cps:0,disc:0,out:0}; // timere pentru evenimente (secunde rămase)
+let tm={click:0,cps:0,disc:0,out:0,weak:0}; // timere pentru evenimente (secunde rămase)
 let buyQty=1, newAch=0, rankI=-1;
 // Revoluția Salamului: modul ritm
 let combo=0, lastBeatId=null, lastHit=0, beatPh=0, beatN=0, mBeats=[], lastPulseB=0;
@@ -489,7 +514,7 @@ const fmt=n=>{ if(n<1e4) return Math.floor(n).toLocaleString('ro-RO');
 // ---- Prestigiu: discuri de platină, +10% permanent la tot, per disc ----
 const discMult=()=>1+0.1*S.disc;
 const discGain=()=>Math.floor(Math.sqrt(Math.max(0,S.total-S.base)/1e6));
-const clickMul=()=>(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1)*(rhythmOn()?3:1);
+const clickMul=()=>(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1)*(tm.weak>0?0.5:1)*(rhythmOn()?3:1);
 const cpsMul=()=>mult*discMult()*(1+0.25*lvl('cpsx'))*(S.salam?1.5:1)*(tm.cps>0?4:1)*(tm.out>0?0:1);
 const perClick=()=>{ let v=1; items.forEach(i=>{ if(i.type==='click') v+=i.val*(S.own[i.id]||0); }); return v*clickMul(); };
 const perSec=()=>{ let v=0; items.forEach(i=>{ if(i.type==='cps') v+=i.val*(S.own[i.id]||0); }); return v*cpsMul(); };
@@ -824,6 +849,20 @@ const events = [
   {em:'🏠', good:0, t:'Vecinul bate în calorifer! Hype la zero.', run(){ hype*=1-sev(); return soft(); }},
   {em:'🔌', good:0, t:'S-a luat curentul! Venitul pasiv e oprit 8 secunde.', run(){ tm.out=8*sev(); return soft(); }},
   {em:'🧾', good:0, t:'Impozit pe vilă! Pierzi 5% din bani.', run(){ S.money*=1-0.05*sev(); return soft(); }},
+  // --- evenimente noi, de petrecere ---
+  {em:'🤵', good:1, t:'Nașul a lăsat un plic gros pe scenă!',
+    run(){ const g=Math.max(500,perSec()*240+perClick()*40); S.money+=g; S.total+=g; return ' +'+fmt(g)+' lei'; }},
+  {em:'💃', good:1, t:'Hora mare! Toată lumea dansează. Venit x4 timp de 15 secunde, hype în creștere.',
+    run(){ tm.cps=15; hype=Math.max(hype,60); }},
+  {em:'🥩', good:1, t:'Mici și bere gratis pentru toți invitații! Hype la maxim, click x5 timp de 10 secunde.',
+    run(){ hype=100; tm.click=10; }},
+  {em:'🎰', good:1, t:'Cumătrul a dat lovitura la păcănele și te cinstește!',
+    run(){ const g=Math.max(300,(perSec()*60+perClick()*15)*(2+Math.random()*6)); S.money+=g; S.total+=g; return ' +'+fmt(g)+' lei'; }},
+  {em:'🧑‍🎤', good:1, t:'Duet surpriză cu o vedetă! Click x5 și prețuri -30% timp de 15 secunde.',
+    run(){ tm.click=15; tm.disc=15; }},
+  {em:'📞', good:0, t:'Vecina de la 3 a sunat la administrator! Hype înjumătățit.', run(){ hype*=1-0.5*sev(); return soft(); }},
+  {em:'✉️', good:0, t:'Mirele a uitat plicul acasă! Pierzi 8% din bani.', run(){ S.money*=1-0.08*sev(); return soft(); }},
+  {em:'📢', good:0, t:'Microfonul face feedback! Click-urile valorează jumătate timp de 12 secunde.', run(){ tm.weak=12*sev(); return soft(); }},
 ];
 // Asigurarea de petrecere (prestigiu): evenimentele rele sunt mai slabe
 const sev=()=>1-0.15*lvl('shield');
@@ -852,6 +891,7 @@ function updFx(){
   if(tm.cps>0) p.push(['',`📱 Venit x4 · ${Math.ceil(tm.cps)}s`]);
   if(tm.disc>0) p.push(['',`⭐ Prețuri -30% · ${Math.ceil(tm.disc)}s`]);
   if(tm.out>0) p.push(['bad',`🔌 Fără curent · ${Math.ceil(tm.out)}s`]);
+  if(tm.weak>0) p.push(['bad',`🎤 Feedback · click x0,5 · ${Math.ceil(tm.weak)}s`]);
   const k=JSON.stringify(p); if(k===fxKey) return; fxKey=k;
   $('fx').innerHTML=p.map(([c,t])=>`<span class="chip ${c}">${t}</span>`).join('');
 }
