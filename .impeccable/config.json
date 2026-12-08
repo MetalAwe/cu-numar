@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T10:42:14.429Z",
+        "reason": "user confirmed: the user explicitly asked for a continuously flowing gradient over the logo (only gradient text in the file)"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T10:42:21.417Z",
+        "reason": "false positive: the only hit is the 'lei' unit at .45em of .money (font-size clamp(2.4rem,6vw,3.4rem)), which renders at 17px or more; detector measured against a 16px default"
+      }
+    ]
+  }
+}
