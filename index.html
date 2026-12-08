@@ -30,8 +30,24 @@
   /* ---------- Bara de sus ---------- */
   .topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:10px;padding:10px 16px;
     background:rgba(20,0,42,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .brand{font-family:"Trebuchet MS",sans-serif;font-weight:900;font-size:1.25rem;letter-spacing:.5px;white-space:nowrap;
-    background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand{position:relative;display:flex;align-items:center;gap:8px;font-family:"Trebuchet MS",sans-serif;font-weight:900;font-size:1.25rem;
+    letter-spacing:.5px;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .logo-mic{display:inline-block;filter:drop-shadow(0 0 6px rgba(255,213,74,.7));animation:micshine 4.5s ease-in-out infinite}
+  /* text auriu-roz-cyan cu o reflexie albă care trece periodic peste litere */
+  .logo-text{
+    background:
+      linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 160% 0/250% 100% no-repeat,
+      linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 10px rgba(255,46,147,.35));animation:sheen 4.5s ease-in-out infinite}
+  @keyframes sheen{0%{background-position:160% 0,0 0}45%,100%{background-position:-60% 0,0 0}}
+  @keyframes micshine{0%,100%{transform:none}40%{transform:rotate(-8deg) scale(1.12)}50%{transform:rotate(6deg) scale(1.12)}60%{transform:none}}
+  .brand::before,.brand::after{content:"✦";position:absolute;color:#fff;text-shadow:0 0 8px var(--gold),0 0 14px var(--gold);opacity:0;pointer-events:none;
+    animation:glint 4.5s ease-in-out infinite}
+  .brand::before{left:4px;top:-4px;font-size:.8rem}
+  .brand::after{right:-8px;top:-6px;font-size:1.05rem;animation-delay:.18s}
+  @keyframes glint{0%,30%{opacity:0;transform:scale(.2) rotate(0)}42%{opacity:1;transform:scale(1.15) rotate(45deg)}55%,100%{opacity:0;transform:scale(.2) rotate(90deg)}}
+  .brand.flash .logo-text,.brand.flash .logo-mic,.brand.flash::before,.brand.flash::after{animation-duration:1s}
   .mini{display:none;margin-left:auto;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
   .tools{margin-left:auto;display:flex;gap:6px}
   .icon{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:1.05rem;
@@ -231,7 +247,7 @@
   }
   @media (min-width:821px) and (max-height:700px){ .stagecard{position:static} }
   @media (max-width:420px){
-    .brand span{display:none}
+    .logo-text{display:none}
     .tabs{gap:2px;padding:8px 6px 0}
     .tab{font-size:.8rem;padding:10px 2px;gap:4px;min-width:0}
     .item{grid-template-columns:38px 1fr auto;gap:8px;padding:9px 10px 11px}
@@ -239,7 +255,7 @@
   }
   @media (hover:none){ .hint{display:none} }
   @media (prefers-reduced-motion:reduce){
-    body::before,.spot::after,.discic,#bonus{animation:none}
+    body::before,.spot::after,.discic,#bonus,.logo-mic,.logo-text,.brand::before,.brand::after{animation:none}
     .fall{display:none}
     *{transition-duration:.01ms!important}
   }
@@ -247,7 +263,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">🎤 <span>MANELE TYCOON</span></div>
+  <div class="brand" id="logo" title="Click pe logo!"><span class="logo-mic">🎤</span><span class="logo-text">MANELE TYCOON</span></div>
   <div class="mini" id="mini" aria-hidden="true">0 lei</div>
   <div class="tools">
     <button class="icon" id="mute" type="button" aria-label="Efecte sonore" title="Efecte sonore">🔊</button>
@@ -879,6 +895,9 @@ $('prestBtn').onclick=async()=>{
   sfx.prestige(); rain(40,['💿','⭐','💶','🏆']); toast(`💿 Album lansat! Ai acum ${S.disc} discuri de platină (x${discMult().toFixed(1)})`);
   save(); refresh();
 };
+// click pe logo: reflexia trece din nou, mai repede
+$('logo').onclick=()=>{ const l=$('logo'); l.classList.remove('flash'); void l.offsetWidth; l.classList.add('flash');
+  tone(1568,.1,'sine',.07); tone(2093,.18,'sine',.07,1,.08); setTimeout(()=>l.classList.remove('flash'),1000); };
 $('revoBtn').onclick=async()=>{
   if(S.salam||S.disc-S.spent<REVO_COST){ sfx.no(); return; }
   const ok=await ask('🍖 Pornești Revoluția Salamului?',
