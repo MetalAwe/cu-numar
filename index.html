@@ -24,6 +24,8 @@
   @keyframes disco{50%{filter:hue-rotate(90deg)}}
   button{font:inherit;color:inherit}
   :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  ::selection{background:rgba(255,46,147,.45);color:#fff}
+  :root{accent-color:var(--pink);caret-color:var(--gold)}
   .muted{color:var(--muted)}
   kbd{font:inherit;font-size:.8em;padding:1px 6px;border-radius:5px;border:1px solid var(--line);border-bottom-width:2px;background:var(--panel2)}
 
@@ -95,7 +97,8 @@
   .hypehead span:last-child{color:var(--muted);font-weight:600;letter-spacing:0}
   .hype{height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,46,147,.5)}
   .hype>div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));box-shadow:0 0 12px var(--pink)}
-  .fx{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:30px;margin-top:10px}
+  .fx{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+  .fx:empty{margin-top:0}
   .chip{padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800;background:rgba(39,240,255,.15);border:1px solid rgba(39,240,255,.5);color:#cffcff}
   .chip.bad{background:rgba(255,92,108,.15);border-color:rgba(255,92,108,.6);color:#ffd0d5}
   .chip.gold{background:rgba(255,213,74,.15);border-color:rgba(255,213,74,.6);color:#fff1c2}
@@ -114,6 +117,7 @@
   .toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:.85rem}
   .seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
   .seg button{border:none;background:none;cursor:pointer;padding:5px 12px;border-radius:9px;font-weight:800;font-size:.82rem;color:var(--muted)}
+  .seg button:not(.on):hover{color:#fff}
   .seg button.on{background:var(--gold);color:#2a0840}
 
   /* ---------- Rânduri din magazin ---------- */
@@ -213,6 +217,9 @@
   .stats dt{color:var(--muted)}
   .setrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
   footer{text-align:center;color:var(--muted);font-size:.78rem;padding:4px 16px 70px}
+  /* tricolorul desenat în CSS: emoji-ul 🇷🇴 apare ca „RO” pe Windows */
+  .flag{display:inline-block;width:1.5em;height:1em;margin-left:.35em;vertical-align:-.15em;border-radius:2px;
+    background:linear-gradient(90deg,#002b7f 0 33.4%,#fcd116 33.4% 66.6%,#ce1126 66.6%)}
 
   /* ---------- Revoluția Salamului ---------- */
   body.salam{--pink:#ff3350;--bg2:#5c0b2a}
@@ -347,7 +354,7 @@
     </div>
   </section>
 </main>
-<footer>Joc umoristic, făcut cu drag pentru cultura manelelor. Progresul se salvează automat. 🇷🇴</footer>
+<footer>Joc umoristic, făcut cu drag pentru cultura manelelor. Progresul se salvează automat.<span class="flag" role="img" aria-label="România"></span></footer>
 
 <div id="evt" role="status" aria-live="assertive" title="Click ca să închizi"></div>
 <div id="toasts" aria-live="polite"></div>
