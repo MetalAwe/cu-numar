@@ -4,7 +4,9 @@ A clicker game inspired by Romanian manele culture, in a single HTML file with n
 
 ## Play
 
-Open `index.html` in any modern browser (or serve the folder with e.g. `npx serve`).
+**Live:** https://metalawe.github.io/manele-tycoon/
+
+Or run it locally: open `index.html` in any modern browser (or serve the folder with e.g. `npx serve`).
 
 ## Features
 
