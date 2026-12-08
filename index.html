@@ -62,6 +62,13 @@
     padding:10px 18px;border-radius:30px;transition:transform .3s;z-index:30;max-width:90vw;text-align:center}
   #toast.show{transform:translate(-50%,0)}
   button.small{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:.8rem}
+  .fx{min-height:1.3em;margin-top:8px;text-align:center;font-size:.85rem;color:var(--cyan);font-weight:700}
+  #evt{position:fixed;top:-140px;left:50%;transform:translateX(-50%);z-index:40;max-width:min(92vw,520px);text-align:center;
+    padding:12px 20px;border-radius:16px;font-weight:800;color:#2a0840;background:linear-gradient(90deg,#7dffb0,var(--gold));
+    border:3px solid #fff;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:top .4s cubic-bezier(.2,1.4,.4,1)}
+  #evt.bad{background:linear-gradient(90deg,#ff6b6b,#ff9f1a)}
+  #evt.show{top:14px}
+  #evt .em{font-size:2rem;display:block}
   #mute{position:absolute;right:14px;top:14px;z-index:6}
   footer{text-align:center;opacity:.6;font-size:.8rem;padding:6px 0 24px;position:relative}
 </style>
@@ -81,6 +88,7 @@
     <div class="stage"><button id="mic" aria-label="Cântă">🎤</button></div>
     <div class="hype"><div id="hypebar"></div></div>
     <div class="hypelbl" id="hypelbl">Dă click rapid ca să faci HYPE!</div>
+    <div class="fx" id="fx"></div>
     <div class="prest">
       💿 Discuri de platină: <b id="disc">0</b> (bonus permanent: <b id="dmult">x1</b>)<br>
       <small id="pinfo"></small><br>
@@ -100,6 +108,7 @@
   </section>
 </div>
 <footer>Joc umoristic, făcut cu drag pentru cultura manelelor. Se salvează automat. 🇷🇴</footer>
+<div id="evt"></div>
 <div id="toast"></div>
 
 <script>
@@ -180,24 +189,43 @@ const achs = [
   {ic:'🎉', n:'10.000 de click-uri', c:s=>s.clicks>=10000},
   {ic:'💿', n:'Primul disc de platină', c:s=>s.resets>=1},
   {ic:'🥇', n:'10 discuri de platină', c:s=>s.disc>=10},
+  {ic:'💎', n:'50 de discuri de platină', c:s=>s.disc>=50},
+  {ic:'🔁', n:'Ai lansat 5 albume', c:s=>s.resets>=5},
+  {ic:'🏪', n:'Primul upgrade de prestigiu', c:s=>s.spent>=1},
+  {ic:'🧠', n:'Ai încercat tot din magazinul de prestigiu', c:s=>Object.keys(s.pu).length>=pitems.length},
+  {ic:'🔥', n:'Hype la maxim', c:s=>s.hit100>=1},
+  {ic:'👀', n:'Ai prins 25 de bonusuri', c:s=>s.bonuses>=25},
+  {ic:'🧲', n:'Ai prins 100 de bonusuri', c:s=>s.bonuses>=100},
+  {ic:'🎭', n:'Prima întâmplare la petrecere', c:s=>s.events>=1},
+  {ic:'🎊', n:'10 întâmplări la petrecere', c:s=>s.events>=10},
+  {ic:'🎪', n:'50 de întâmplări la petrecere', c:s=>s.events>=50},
+  {ic:'😤', n:'Vecin supărat (prima pagubă)', c:s=>s.badEv>=1},
+  {ic:'🛡️', n:'Ai supraviețuit la 5 ghinioane', c:s=>s.badEv>=5},
+  {ic:'💶', n:'100 de milioane de lei', c:s=>s.total>=1e8},
+  {ic:'🏴‍☠️', n:'1 trilion de lei', c:s=>s.total>=1e12},
+  {ic:'🖱️', n:'100.000 de click-uri', c:s=>s.clicks>=1e5},
+  {ic:'🛍️', n:'Ai cumpărat 200 de lucruri', c:s=>Object.values(s.own).reduce((a,b)=>a+b,0)>=200},
+  {ic:'🎻', n:'Echipă completă (un exemplar din fiecare venit pasiv)', c:s=>items.filter(i=>i.type==='cps').every(i=>(s.own[i.id]||0)>=1)},
+  {ic:'👑', n:'Ai ajuns Împăratul Manelelor', c:s=>s.total>=1e10},
 ];
 
 // ---------- Stare ----------
 const KEY='manele_tycoon_v1';
-let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,last:0};
+let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,last:0,events:0,badEv:0,hit100:0};
 try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
 let hype=0, multTimer=0, mult=1, last=performance.now();
+let tm={click:0,cps:0,disc:0,out:0}; // timere pentru evenimente (secunde rămase)
 
 const $=id=>document.getElementById(id);
 const lvl=id=>S.pu[id]||0;
-const cost=it=>Math.ceil(it.base*Math.pow(1.15,S.own[it.id]||0)*Math.pow(0.96,lvl('cheap')));
+const cost=it=>Math.ceil(it.base*Math.pow(1.15,S.own[it.id]||0)*Math.pow(0.96,lvl('cheap'))*(tm.disc>0?0.7:1));
 const fmt=n=>{ if(n<1e4) return Math.floor(n).toLocaleString('ro-RO');
   const u=['','K','M','mld','T']; let i=0; while(n>=1000&&i<u.length-1){n/=1000;i++}
   return n.toFixed(n<10?2:n<100?1:0)+' '+u[i]; };
 const perClick=()=>{ let v=1; items.filter(i=>i.type==='click').forEach(i=>v+=i.val*(S.own[i.id]||0));
-  return v*(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx')); };
+  return v*(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1); };
 const perSec=()=>{ let v=0; items.filter(i=>i.type==='cps').forEach(i=>v+=i.val*(S.own[i.id]||0));
-  return v*mult*discMult()*(1+0.25*lvl('cpsx')); };
+  return v*mult*discMult()*(1+0.25*lvl('cpsx'))*(tm.cps>0?4:1)*(tm.out>0?0:1); };
 // ---- Prestigiu: discuri de platină, +10% permanent la tot, per disc ----
 const discMult=()=>1+0.1*S.disc;
 const discGain=()=>Math.floor(Math.sqrt(Math.max(0,S.total-S.base)/1e6));
@@ -294,6 +322,8 @@ const sfx={
     tone(110,.25,'sine',.25,.4); },
   ach(){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.25,'sawtooth',.07,1,i*.09)); },
   kick(){ tone(150,.18,'sine',.3,.3); },
+  good(){ [659,784,988,1319].forEach((f,i)=>tone(f,.16,'triangle',.1,1,i*.07)); },
+  bad(){ [392,330,262,196].forEach((f,i)=>tone(f,.22,'sawtooth',.08,.9,i*.12)); },
   prestige(){ tone(80,.6,'sine',.3,.3); [392,494,587,784,988,1175].forEach((f,i)=>tone(f,.4,'sawtooth',.07,1,.1+i*.1)); }
 };
 function setMute(m){ muted=m; $('mute').textContent=m?'🔇 Mut':'🔊 Sunet';
@@ -308,7 +338,7 @@ function buy(it){
 }
 $('mic').addEventListener('click',e=>{
   const g=perClick(); S.money+=g; S.total+=g; S.clicks++;
-  hype=Math.min(100,hype+7); sfx.click();
+  hype=Math.min(100,hype+7); if(hype>=100) S.hit100=1; sfx.click();
   const b=$('mic'); b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),60);
   floatText(e.clientX||innerWidth/2,e.clientY||innerHeight/2,'+'+fmt(g));
   if(S.clicks%25===0){ $('fan').textContent=fans[Math.random()*fans.length|0]; rain(5); }
@@ -334,10 +364,46 @@ function spawnBonus(){
 }
 function scheduleBonus(){ setTimeout(()=>{spawnBonus();scheduleBonus();},(25000+Math.random()*35000)*Math.pow(0.85,lvl('bonus'))); }
 
+// ---------- Evenimente aleatorii (bune și rele) ----------
+const events = [
+  {em:'💐', good:1, t:'Mireasa a aruncat buchetul… de bani!',
+    run(){ const g=Math.max(200,perSec()*120+perClick()*20); S.money+=g; S.total+=g; return ' +'+fmt(g)+' lei'; }},
+  {em:'🇮🇹', good:1, t:'Un milionar din diaspora cere dedicație! Click x5, 20 secunde.', run(){ tm.click=20; }},
+  {em:'📱', good:1, t:'Ești viral pe TikTok! Venit/sec x4, 20 secunde.', run(){ tm.cps=20; }},
+  {em:'🍺', good:1, t:'Cumătrul a adus lada de bere! Hype la maxim.', run(){ hype=100; }},
+  {em:'⭐', good:1, t:'Invitat special pe scenă! Totul e -30%, 25 secunde.', run(){ tm.disc=25; }},
+  {em:'🏠', good:0, t:'Vecinul bate în calorifer! Hype la zero.', run(){ hype=0; }},
+  {em:'🔌', good:0, t:'S-a luat curentul! Venitul pasiv e oprit 8 secunde.', run(){ tm.out=8; }},
+  {em:'🧾', good:0, t:'Impozit pe vilă! Pierzi 5% din bani.', run(){ S.money*=0.95; }},
+];
+let evtTimer;
+function fireEvent(force){
+  const pool=events.filter(e=>e.good||S.total>5000);
+  const ev = force!==undefined ? events[force] : (()=>{ // 65% șanse de eveniment bun
+    const want=Math.random()<.65, p=pool.filter(e=>!!e.good===want); return (p.length?p:pool)[Math.random()*(p.length||pool.length)|0]; })();
+  const extra=ev.run()||'';
+  S.events++; if(!ev.good) S.badEv++;
+  const el=$('evt'); el.className=(ev.good?'':'bad ')+'show';
+  el.innerHTML=`<span class="em">${ev.em}</span>${ev.t}${extra}`;
+  clearTimeout(evtTimer); evtTimer=setTimeout(()=>el.classList.remove('show'),5500);
+  ev.good ? sfx.good() : sfx.bad();
+  if(ev.good) rain(10,['⭐','💶','🎉']);
+  refresh();
+}
+function scheduleEvent(){ setTimeout(()=>{ fireEvent(); scheduleEvent(); },35000+Math.random()*45000); }
+function updFx(){
+  const p=[]; if(tm.click>0)p.push(`🇮🇹 Click x5 (${Math.ceil(tm.click)}s)`);
+  if(tm.cps>0)p.push(`📱 Venit x4 (${Math.ceil(tm.cps)}s)`);
+  if(tm.disc>0)p.push(`⭐ Prețuri -30% (${Math.ceil(tm.disc)}s)`);
+  if(tm.out>0)p.push(`🔌 Fără curent (${Math.ceil(tm.out)}s)`);
+  $('fx').textContent=p.join(' · ');
+}
 function tick(now){
   const dt=Math.min(1,(now-last)/1000); last=now;
   const g=(perSec()+perClick()*0.5*lvl('auto'))*dt; S.money+=g; S.total+=g;
   hype=Math.max(0,hype-dt*18*(1-0.12*lvl('hype')));
+  for(const k in tm) if(tm[k]>0) tm[k]=Math.max(0,tm[k]-dt);
+  updFx();
   $('hypebar').style.width=hype+'%';
   $('hypelbl').textContent = multTimer>0 ? `🔥 BONUS x${mult} — ${Math.ceil(multTimer)}s`
     : hype>70?'🔥🔥 HYPE MAXIM! 🔥🔥' : hype>30?'🔥 Se încinge atmosfera!' : 'Dă click rapid ca să faci HYPE!';
@@ -368,7 +434,7 @@ if(S.last && lvl('offline')>0){
   const el=Math.min((Date.now()-S.last)/1000,4*3600), off=perSec()*el*0.1*lvl('offline');
   if(off>=1){ S.money+=off; S.total+=off; setTimeout(()=>toast('🌙 Cât ai lipsit, ai făcut '+fmt(off)+' lei'),600); }
 }
-buildShop(); refresh(); scheduleBonus(); requestAnimationFrame(tick);
+buildShop(); refresh(); scheduleBonus(); scheduleEvent(); requestAnimationFrame(tick);
 </script>
 </body>
 </html>
