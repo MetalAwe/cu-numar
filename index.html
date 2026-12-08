@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manele Tycoon 🎤💰</title>
+<style>
+  :root{--gold:#ffd54a;--gold2:#ff9f1a;--bg1:#1a0033;--bg2:#4a0a5e;--pink:#ff2e93;--cyan:#27f0ff}
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+  body{margin:0;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff;min-height:100vh;
+    background:radial-gradient(circle at 30% 0%,var(--bg2),var(--bg1) 70%);overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;
+    background:conic-gradient(from 0deg at 50% -10%,transparent 0 8%,var(--pink) 9% 11%,transparent 12% 20%,var(--cyan) 21% 23%,transparent 24% 40%,var(--gold) 41% 43%,transparent 44% 60%,var(--pink) 61% 63%,transparent 64% 100%);
+    animation:spin 14s linear infinite;transform-origin:50% -10%}
+  @keyframes spin{50%{filter:hue-rotate(90deg)}}
+  header{text-align:center;padding:14px 10px 0;position:relative}
+  h1{margin:0;font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:1px;
+    background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 30px rgba(255,46,147,.4)}
+  .sub{opacity:.8;font-size:.9rem}
+  .layout{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1050px;margin:14px auto;padding:0 12px}
+  @media(max-width:760px){.layout{grid-template-columns:1fr}}
+  .card{background:rgba(10,0,25,.7);border:2px solid rgba(255,213,74,.5);border-radius:18px;padding:14px;backdrop-filter:blur(4px)}
+  .money{font-size:clamp(2rem,7vw,3.2rem);font-weight:900;color:var(--gold);text-shadow:0 0 18px rgba(255,213,74,.6);text-align:center}
+  .rank{text-align:center;color:var(--cyan);font-weight:700;margin-bottom:4px}
+  .stats{display:flex;justify-content:space-around;font-size:.9rem;opacity:.9;margin:6px 0}
+  .stage{position:relative;height:300px;display:flex;align-items:center;justify-content:center}
+  #mic{font-size:150px;line-height:1;cursor:pointer;background:none;border:none;filter:drop-shadow(0 0 25px var(--pink));
+    transition:transform .06s;padding:0}
+  #mic:active,#mic.hit{transform:scale(.86) rotate(-6deg)}
+  .float{position:absolute;pointer-events:none;font-weight:900;font-size:1.5rem;color:var(--gold);text-shadow:0 2px 6px #000;
+    animation:up 1s ease-out forwards;z-index:5;white-space:nowrap}
+  @keyframes up{to{transform:translateY(-110px);opacity:0}}
+  .fall{position:fixed;top:-40px;font-size:2rem;pointer-events:none;z-index:4;animation:fall 2.4s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  .hype{height:16px;background:#2a0840;border-radius:10px;overflow:hidden;border:1px solid var(--pink)}
+  .hype>div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .1s}
+  .hypelbl{font-size:.85rem;text-align:center;margin-top:4px;height:1.2em}
+  .fan{text-align:center;font-style:italic;min-height:2.6em;margin-top:8px;color:#ffe9a8}
+  h2{margin:0 0 8px;font-size:1.1rem;color:var(--gold)}
+  .shop{display:flex;flex-direction:column;gap:7px;max-height:520px;overflow:auto;padding-right:4px}
+  .item{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);cursor:pointer;transition:.1s}
+  .item:hover:not(.off){background:rgba(255,213,74,.18);transform:translateX(3px)}
+  .item.off{opacity:.45;cursor:not-allowed}
+  .item .ic{font-size:30px;text-align:center}
+  .item b{display:block}.item small{opacity:.75}
+  .item .cost{font-weight:800;color:var(--gold);text-align:right;font-size:.9rem}
+  .item .own{color:var(--cyan);font-size:.8rem}
+  .prest{margin-top:10px;padding:10px;border-radius:14px;text-align:center;font-size:.9rem;
+    background:linear-gradient(135deg,rgba(39,240,255,.15),rgba(255,46,147,.15));border:1px solid var(--cyan)}
+  .prest b{color:var(--cyan)}
+  #prestBtn{margin-top:6px;background:linear-gradient(90deg,var(--pink),var(--gold2));border:none;color:#fff;font-weight:800;
+    padding:8px 14px;border-radius:20px;cursor:pointer;font-size:.9rem}
+  #prestBtn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+  .ach{display:flex;flex-wrap:wrap;gap:6px}
+  .ach span{font-size:24px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.08);filter:grayscale(1);opacity:.4}
+  .ach span.on{filter:none;opacity:1;background:rgba(255,213,74,.2)}
+  #bonus{position:fixed;font-size:64px;cursor:pointer;z-index:20;animation:wob .5s infinite alternate;filter:drop-shadow(0 0 14px var(--gold))}
+  @keyframes wob{to{transform:rotate(14deg) scale(1.15)}}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,120px);background:var(--gold);color:#2a0840;font-weight:800;
+    padding:10px 18px;border-radius:30px;transition:transform .3s;z-index:30;max-width:90vw;text-align:center}
+  #toast.show{transform:translate(-50%,0)}
+  button.small{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:.8rem}
+  #mute{position:absolute;right:14px;top:14px;z-index:6}
+  footer{text-align:center;opacity:.6;font-size:.8rem;padding:6px 0 24px;position:relative}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎤 MANELE TYCOON 💰</h1>
+  <button class="small" id="mute">🔊 Sunet</button>
+  <div class="sub">De la nunta din bloc până la Arena Națională. Dă-i bani artistului!</div>
+</header>
+
+<div class="layout">
+  <section class="card">
+    <div class="rank" id="rank">Cântăreț de bloc</div>
+    <div class="money"><span id="money">0</span> lei</div>
+    <div class="stats"><span>⚡ <b id="cps">0</b> lei/sec</span><span>👆 <b id="cpc">1</b> lei/click</span></div>
+    <div class="stage"><button id="mic" aria-label="Cântă">🎤</button></div>
+    <div class="hype"><div id="hypebar"></div></div>
+    <div class="hypelbl" id="hypelbl">Dă click rapid ca să faci HYPE!</div>
+    <div class="prest">
+      💿 Discuri de platină: <b id="disc">0</b> (bonus permanent: <b id="dmult">x1</b>)<br>
+      <small id="pinfo"></small><br>
+      <button id="prestBtn">Lansează un album nou 💿</button>
+    </div>
+    <div class="fan" id="fan">„Hai, dă-i drumul, nea!”</div>
+  </section>
+
+  <section class="card">
+    <h2>🛒 Magazin & Echipă</h2>
+    <div class="shop" id="shop"></div>
+    <h2 style="margin-top:14px">💿 Magazin de prestigiu <small id="pavail" style="color:var(--cyan)"></small></h2>
+    <div class="shop" id="pshop" style="max-height:none"></div>
+    <h2 style="margin-top:14px">🏆 Realizări</h2>
+    <div class="ach" id="ach"></div>
+    <p style="text-align:right;margin:10px 0 0"><button class="small" id="reset">Resetează jocul</button></p>
+  </section>
+</div>
+<footer>Joc umoristic, făcut cu drag pentru cultura manelelor. Se salvează automat. 🇷🇴</footer>
+<div id="toast"></div>
+
+<script>
+// ---------- Date ----------
+const items = [
+  // click upgrades (type:'click') si generatoare (type:'cps')
+  {id:'mic1',  ic:'🎙️', name:'Microfon cu fir',        desc:'+1 leu/click',        type:'click', val:1,    base:25},
+  {id:'chain', ic:'⛓️', name:'Lanț de aur (gros)',     desc:'+5 lei/click',        type:'click', val:5,    base:400},
+  {id:'ring',  ic:'💍', name:'Inele pe toate degetele', desc:'+30 lei/click',       type:'click', val:30,   base:5000},
+  {id:'glass', ic:'🕶️', name:'Ochelari de soare noaptea', desc:'+200 lei/click',    type:'click', val:200,  base:60000},
+  {id:'acc',   ic:'🪗', name:'Acordeonist',            desc:'+1 leu/sec',          type:'cps',   val:1,    base:50},
+  {id:'clar',  ic:'🎷', name:'Clarinetist',            desc:'+6 lei/sec',          type:'cps',   val:6,    base:350},
+  {id:'drum',  ic:'🥁', name:'Tobar & orgă',           desc:'+30 lei/sec',         type:'cps',   val:30,   base:2500},
+  {id:'wed',   ic:'💒', name:'Nuntă de 500 de invitați', desc:'+150 lei/sec',      type:'cps',   val:150,  base:15000},
+  {id:'yt',    ic:'📺', name:'Videoclip pe YouTube',   desc:'+800 lei/sec',        type:'cps',   val:800,  base:90000},
+  {id:'bmw',   ic:'🚗', name:'BMW cu boxe în portbagaj', desc:'+4.000 lei/sec',    type:'cps',   val:4000, base:600000},
+  {id:'villa', ic:'🏰', name:'Vilă cu piscină și leu',  desc:'+25.000 lei/sec',    type:'cps',   val:25000,base:4500000},
+  {id:'arena', ic:'🏟️', name:'Concert la Arena Națională', desc:'+200.000 lei/sec', type:'cps',  val:200000,base:40000000},
+];
+items.push(
+  {id:'teeth', ic:'🦷', name:'Dinți de aur',              desc:'+1.500 lei/click',      type:'click', val:1500,   base:800000},
+  {id:'boxe',  ic:'🔊', name:'Boxe cât blocul',           desc:'+12.000 lei/click',     type:'click', val:12000,  base:12000000},
+  {id:'fur',   ic:'🧥', name:'Haină de blană în iulie',   desc:'+100.000 lei/click',    type:'click', val:100000, base:150000000},
+  {id:'dance', ic:'💃', name:'Dansatoare de culise',      desc:'+15 lei/sec',           type:'cps',   val:15,     base:1200},
+  {id:'dj',    ic:'🎧', name:'DJ de nuntă',               desc:'+80 lei/sec',           type:'cps',   val:80,     base:7000},
+  {id:'tiktok',ic:'📱', name:'Cont de TikTok viral',      desc:'+400 lei/sec',          type:'cps',   val:400,    base:40000},
+  {id:'club',  ic:'🪩', name:'Club în Mamaia',            desc:'+1.500 lei/sec',        type:'cps',   val:1500,   base:250000},
+  {id:'tour',  ic:'🚌', name:'Turneu prin diaspora',      desc:'+10.000 lei/sec',       type:'cps',   val:10000,  base:1500000},
+  {id:'label', ic:'💿', name:'Casă de discuri proprie',   desc:'+80.000 lei/sec',       type:'cps',   val:80000,  base:12000000},
+  {id:'tv',    ic:'📡', name:'Post TV de manele 24/7',    desc:'+500.000 lei/sec',      type:'cps',   val:500000, base:100000000},
+  {id:'euro',  ic:'🌍', name:'Eurovision (cu pirotehnie)',desc:'+3.000.000 lei/sec',    type:'cps',   val:3000000,base:600000000},
+  {id:'moon',  ic:'🚀', name:'Concert pe Lună',           desc:'+25.000.000 lei/sec',   type:'cps',   val:25000000,base:5000000000},
+);
+items.sort((a,b)=>a.base-b.base);
+const ranks = [
+  [0,'Cântăreț de bloc'],[500,'Vedeta nunților din cartier'],[10000,'Star pe TikTok'],
+  [200000,'Regele petrecerilor'],[5e6,'Zeul manelelor'],[1e8,'Legendă vie a Balcanilor'],[1e10,'Împăratul Manelelor 👑'],[1e12,'Ambasadorul manelelor în Univers 🌌']
+];
+// Magazin de prestigiu: se plătește în discuri de platină, rămâne permanent
+const pitems = [
+  {id:'clickx', ic:'🎤', name:'Voce de aur',            desc:'+25% lei/click per nivel',                  base:2, grow:1.7, max:10},
+  {id:'cpsx',   ic:'🎻', name:'Orchestră de elită',     desc:'+25% lei/sec per nivel',                    base:2, grow:1.7, max:10},
+  {id:'start',  ic:'🎁', name:'Avans de la casa de discuri', desc:'Începi runda cu 1K / 10K / 100K / 1M / 10M lei', base:2, grow:2, max:5},
+  {id:'cheap',  ic:'🏷️', name:'Reduceri la nuntă',      desc:'-4% la prețul tuturor cumpărăturilor',      base:4, grow:2, max:5},
+  {id:'hype',   ic:'🔥', name:'Hype persistent',        desc:'Bara de hype scade cu 12% mai încet',       base:3, grow:2, max:5},
+  {id:'bonus',  ic:'🤑', name:'Fani generoși',          desc:'Bonusuri 💰 cu 15% mai dese și +20% mai mari', base:3, grow:2, max:5},
+  {id:'auto',   ic:'🕴️', name:'Bodyguard cu microfon',  desc:'Dă singur 0,5 click-uri/sec per nivel',     base:5, grow:2, max:5},
+  {id:'offline',ic:'🌙', name:'Cântă și când dormi',    desc:'Venit offline: 10% per nivel, până la 4 ore', base:4, grow:2, max:5},
+];
+const pcost=p=>Math.ceil(p.base*Math.pow(p.grow,lvl(p.id)));
+const startMoney=()=>[0,1e3,1e4,1e5,1e6,1e7][lvl('start')];
+const fans = [
+  '„Hai, dă-i drumul, nea!”','„Mai dă una, șefu!”','„Ăsta-i artist adevărat!”','„Suflet de aur, frate!”',
+  '„Dă muzica mai tare, să audă și vecinii!”','„Spune-mi că mă iubești, dar spune-o cu autotune!”',
+  '„Cântă-ne și nouă ceva de dragoste!”','„Bă, ce voce! Ia 100 de lei!”','„Pe banii mei, cânți ce vrei!”',
+  '„Dedicație pentru mireasă!”','„Doamne, ce lanț! Ce aur!”','„Așa se face, nașule!”'
+];
+const bigEvents = [
+  {t:'💸 Ploaie de bani la nuntă! x7 timp de 15 secunde!', mult:7, dur:15},
+  {t:'🔥 Dedicație live! x3 timp de 20 secunde!', mult:3, dur:20},
+];
+const achs = [
+  {ic:'👆', n:'Primul click', c:s=>s.clicks>=1},
+  {ic:'💯', n:'100 de click-uri', c:s=>s.clicks>=100},
+  {ic:'🔥', n:'1.000 de click-uri', c:s=>s.clicks>=1000},
+  {ic:'💵', n:'Ai strâns 1.000 de lei', c:s=>s.total>=1000},
+  {ic:'🤑', n:'1 milion de lei', c:s=>s.total>=1e6},
+  {ic:'🏦', n:'1 miliard de lei', c:s=>s.total>=1e9},
+  {ic:'🪗', n:'Ai o orchestră completă', c:s=>(s.own.acc||0)>=1&&(s.own.clar||0)>=1&&(s.own.drum||0)>=1},
+  {ic:'⭐', n:'Ai prins 5 bonusuri', c:s=>s.bonuses>=5},
+  {ic:'🚗', n:'Ți-ai luat BMW-ul', c:s=>(s.own.bmw||0)>=1},
+  {ic:'🏟️', n:'Arena Națională', c:s=>(s.own.arena||0)>=1},
+  {ic:'📱', n:'Ești viral pe TikTok', c:s=>(s.own.tiktok||0)>=1},
+  {ic:'🦷', n:'Zâmbet de aur', c:s=>(s.own.teeth||0)>=1},
+  {ic:'🌍', n:'Ai ajuns la Eurovision', c:s=>(s.own.euro||0)>=1},
+  {ic:'🚀', n:'Concert pe Lună', c:s=>(s.own.moon||0)>=1},
+  {ic:'🛒', n:'Ai cumpărat 50 de lucruri', c:s=>Object.values(s.own).reduce((a,b)=>a+b,0)>=50},
+  {ic:'🎉', n:'10.000 de click-uri', c:s=>s.clicks>=10000},
+  {ic:'💿', n:'Primul disc de platină', c:s=>s.resets>=1},
+  {ic:'🥇', n:'10 discuri de platină', c:s=>s.disc>=10},
+];
+
+// ---------- Stare ----------
+const KEY='manele_tycoon_v1';
+let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,last:0};
+try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
+let hype=0, multTimer=0, mult=1, last=performance.now();
+
+const $=id=>document.getElementById(id);
+const lvl=id=>S.pu[id]||0;
+const cost=it=>Math.ceil(it.base*Math.pow(1.15,S.own[it.id]||0)*Math.pow(0.96,lvl('cheap')));
+const fmt=n=>{ if(n<1e4) return Math.floor(n).toLocaleString('ro-RO');
+  const u=['','K','M','mld','T']; let i=0; while(n>=1000&&i<u.length-1){n/=1000;i++}
+  return n.toFixed(n<10?2:n<100?1:0)+' '+u[i]; };
+const perClick=()=>{ let v=1; items.filter(i=>i.type==='click').forEach(i=>v+=i.val*(S.own[i.id]||0));
+  return v*(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx')); };
+const perSec=()=>{ let v=0; items.filter(i=>i.type==='cps').forEach(i=>v+=i.val*(S.own[i.id]||0));
+  return v*mult*discMult()*(1+0.25*lvl('cpsx')); };
+// ---- Prestigiu: discuri de platină, +10% permanent la tot, per disc ----
+const discMult=()=>1+0.1*S.disc;
+const discGain=()=>Math.floor(Math.sqrt(Math.max(0,S.total-S.base)/1e6));
+
+// ---------- UI ----------
+function buildShop(){
+  $('shop').innerHTML='';
+  items.forEach(it=>{
+    const d=document.createElement('div'); d.className='item'; d.id='it_'+it.id;
+    d.innerHTML=`<div class="ic">${it.ic}</div><div><b>${it.name}</b><small>${it.desc}</small></div>
+      <div class="cost"><span class="c"></span><div class="own"></div></div>`;
+    d.onclick=()=>buy(it); $('shop').appendChild(d);
+  });
+  $('pshop').innerHTML='';
+  pitems.forEach(p=>{
+    const d=document.createElement('div'); d.className='item'; d.id='pu_'+p.id;
+    d.innerHTML=`<div class="ic">${p.ic}</div><div><b>${p.name}</b><small>${p.desc}</small></div>
+      <div class="cost"><span class="c"></span><div class="own"></div></div>`;
+    d.onclick=()=>buyP(p); $('pshop').appendChild(d);
+  });
+  $('ach').innerHTML=achs.map((a,i)=>`<span id="a${i}" title="${a.n}">${a.ic}</span>`).join('');
+}
+function refresh(){
+  $('money').textContent=fmt(S.money);
+  $('cps').textContent=fmt(perSec());
+  $('cpc').textContent=fmt(perClick());
+  items.forEach(it=>{
+    const d=$('it_'+it.id), c=cost(it);
+    d.classList.toggle('off',S.money<c);
+    d.querySelector('.c').textContent=fmt(c)+' lei';
+    d.querySelector('.own').textContent='ai: '+(S.own[it.id]||0);
+  });
+  const pg=discGain();
+  const avail=S.disc-S.spent;
+  $('disc').textContent=S.disc+' (de cheltuit: '+avail+')';
+  $('pavail').textContent='— ai '+avail+' 💿';
+  pitems.forEach(p=>{
+    const d=$('pu_'+p.id), l=lvl(p.id), maxed=l>=p.max;
+    d.classList.toggle('off',maxed||avail<pcost(p));
+    d.querySelector('.c').textContent=maxed?'MAX':pcost(p)+' 💿';
+    d.querySelector('.own').textContent='nivel: '+l+'/'+p.max;
+  });
+$('dmult').textContent='x'+discMult().toFixed(1);
+  $('prestBtn').disabled=pg<1;
+  $('pinfo').textContent = pg<1 ? 'Câștigă 1 milion de lei în runda asta ca să lansezi primul album.'
+    : `Lansarea îți dă +${pg} disc${pg>1?'uri':''} (+${pg*10}% bonus). Pierzi banii și cumpărăturile.`;
+  let r=ranks[0][1]; ranks.forEach(x=>{if(S.total>=x[0])r=x[1]}); $('rank').textContent=r;
+  achs.forEach((a,i)=>{
+    const on=S.ach[i]; $('a'+i).classList.toggle('on',!!on);
+    if(!on&&a.c(S)){S.ach[i]=1;$('a'+i).classList.add('on');toast('🏆 Realizare: '+a.n);sfx.ach();}
+  });
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600);}
+function floatText(x,y,t){
+  const e=document.createElement('div');e.className='float';e.textContent=t;
+  const st=document.querySelector('.stage').getBoundingClientRect();
+  e.style.left=(x-st.left)+'px';e.style.top=(y-st.top)+'px';
+  document.querySelector('.stage').appendChild(e);setTimeout(()=>e.remove(),1000);
+}
+function rain(n=12,em=['💶','💵','💸','🪙']){
+  for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fall';
+    e.textContent=em[Math.random()*em.length|0];e.style.left=Math.random()*100+'vw';
+    e.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3400);}
+}
+
+// ---------- Sunet (sintetizat cu Web Audio, fără fișiere) ----------
+let muted=false; try{ muted=localStorage.getItem(KEY+'_mute')==='1'; }catch(e){}
+let ac=null;
+function ctx(){ if(muted) return null;
+  if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(ac.state==='suspended') ac.resume(); return ac; }
+function tone(f,dur=.15,type='sine',vol=.15,slide=0,delay=0){
+  const a=ctx(); if(!a) return;
+  const t=a.currentTime+delay, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+// gama frigiană/hijaz (A Bb C# D E F G) — gust de manea
+const scale=[220,233.1,277.2,293.7,329.6,349.2,392,440,466.2,554.4,587.3,659.3];
+let noteI=0;
+const sfx={
+  click(){ // melodie pe gama orientală; urcă cu hype
+    noteI=(noteI+1+(Math.random()*2|0))%scale.length;
+    const f=scale[noteI]*(hype>70?2:1);
+    tone(f,.18,'sawtooth',.07,.98); tone(f*2,.1,'triangle',.05);
+    tone(1800+Math.random()*600,.06,'square',.025); // clinchet de monedă
+  },
+  buy(){ [523,659,784,1047].forEach((f,i)=>tone(f,.14,'triangle',.12,1,i*.06)); },
+  no(){ tone(140,.2,'square',.08,.7); },
+  spawn(){ tone(1568,.12,'sine',.1,1,0); tone(2093,.2,'sine',.1,1,.1); },
+  cash(){ for(let i=0;i<8;i++) tone(1500+Math.random()*1500,.08,'square',.05,1.2,i*.05);
+    tone(110,.25,'sine',.25,.4); },
+  ach(){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.25,'sawtooth',.07,1,i*.09)); },
+  kick(){ tone(150,.18,'sine',.3,.3); },
+  prestige(){ tone(80,.6,'sine',.3,.3); [392,494,587,784,988,1175].forEach((f,i)=>tone(f,.4,'sawtooth',.07,1,.1+i*.1)); }
+};
+function setMute(m){ muted=m; $('mute').textContent=m?'🔇 Mut':'🔊 Sunet';
+  try{ localStorage.setItem(KEY+'_mute',m?'1':'0'); }catch(e){} }
+$('mute').onclick=()=>{ setMute(!muted); if(!muted) sfx.buy(); };
+setMute(muted);
+
+// ---------- Logica ----------
+function buy(it){
+  const c=cost(it); if(S.money<c){ sfx.no(); return; }
+  S.money-=c; S.own[it.id]=(S.own[it.id]||0)+1; sfx.buy(); refresh(); save();
+}
+$('mic').addEventListener('click',e=>{
+  const g=perClick(); S.money+=g; S.total+=g; S.clicks++;
+  hype=Math.min(100,hype+7); sfx.click();
+  const b=$('mic'); b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),60);
+  floatText(e.clientX||innerWidth/2,e.clientY||innerHeight/2,'+'+fmt(g));
+  if(S.clicks%25===0){ $('fan').textContent=fans[Math.random()*fans.length|0]; rain(5); }
+  refresh();
+});
+// tastatura: spatiu
+addEventListener('keydown',e=>{ if(e.code==='Space'){e.preventDefault(); $('mic').click();} });
+
+function spawnBonus(){
+  const b=document.createElement('div'); b.id='bonus'; b.textContent='💰';
+  b.style.left=(5+Math.random()*85)+'vw'; b.style.top=(15+Math.random()*65)+'vh';
+  b.onclick=()=>{
+    S.bonuses++; b.remove(); sfx.cash();
+    if(Math.random()<.5){
+      const gain=Math.max(100,perSec()*60+perClick()*30)*(1+0.2*lvl('bonus')); S.money+=gain; S.total+=gain;
+      toast('🤑 Un fan a aruncat cu bani: +'+fmt(gain)+' lei!'); rain(25);
+    } else {
+      const ev=bigEvents[Math.random()*bigEvents.length|0]; mult=ev.mult; multTimer=ev.dur; toast(ev.t); rain(20);
+    }
+    refresh();
+  };
+  document.body.appendChild(b); sfx.spawn(); setTimeout(()=>b.remove(),9000);
+}
+function scheduleBonus(){ setTimeout(()=>{spawnBonus();scheduleBonus();},(25000+Math.random()*35000)*Math.pow(0.85,lvl('bonus'))); }
+
+function tick(now){
+  const dt=Math.min(1,(now-last)/1000); last=now;
+  const g=(perSec()+perClick()*0.5*lvl('auto'))*dt; S.money+=g; S.total+=g;
+  hype=Math.max(0,hype-dt*18*(1-0.12*lvl('hype')));
+  $('hypebar').style.width=hype+'%';
+  $('hypelbl').textContent = multTimer>0 ? `🔥 BONUS x${mult} — ${Math.ceil(multTimer)}s`
+    : hype>70?'🔥🔥 HYPE MAXIM! 🔥🔥' : hype>30?'🔥 Se încinge atmosfera!' : 'Dă click rapid ca să faci HYPE!';
+  if(multTimer>0){ multTimer-=dt; if(multTimer<=0){mult=1;toast('Bonusul s-a terminat.');} }
+  refresh();
+  requestAnimationFrame(tick);
+}
+function save(){ S.last=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+setInterval(save,5000);
+function buyP(p){
+  const c=pcost(p);
+  if(lvl(p.id)>=p.max || S.disc-S.spent<c){ sfx.no(); return; }
+  S.spent+=c; S.pu[p.id]=lvl(p.id)+1; sfx.buy(); toast(`${p.ic} ${p.name} — nivel ${lvl(p.id)}`); refresh(); save();
+}
+$('prestBtn').onclick=()=>{
+  const g=discGain(); if(g<1) return;
+  if(!confirm(`Lansezi un album nou?\nPrimești +${g} disc(uri) de platină (+${g*10}% permanent).\nBanii și cumpărăturile se resetează; realizările rămân.`)) return;
+  S.disc+=g; S.resets++; S.base=S.total; S.money=startMoney(); S.own={};
+  hype=0; mult=1; multTimer=0;
+  sfx.prestige(); rain(40,['💿','⭐','💶','🏆']); toast(`💿 Album lansat! Ai acum ${S.disc} discuri de platină (x${discMult().toFixed(1)})`);
+  save(); refresh();
+};
+$('reset').onclick=()=>{ if(confirm('Sigur ștergi tot progresul?')){try{localStorage.removeItem(KEY)}catch(e){} location.reload();} };
+setInterval(()=>{ $('fan').textContent=fans[Math.random()*fans.length|0]; },9000);
+
+// venit offline (din magazinul de prestigiu)
+if(S.last && lvl('offline')>0){
+  const el=Math.min((Date.now()-S.last)/1000,4*3600), off=perSec()*el*0.1*lvl('offline');
+  if(off>=1){ S.money+=off; S.total+=off; setTimeout(()=>toast('🌙 Cât ai lipsit, ai făcut '+fmt(off)+' lei'),600); }
+}
+buildShop(); refresh(); scheduleBonus(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
