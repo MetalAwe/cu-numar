@@ -3,115 +3,315 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a0033">
 <title>Manele Tycoon 🎤💰</title>
 <style>
-  :root{--gold:#ffd54a;--gold2:#ff9f1a;--bg1:#1a0033;--bg2:#4a0a5e;--pink:#ff2e93;--cyan:#27f0ff}
-  *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-  body{margin:0;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff;min-height:100vh;
-    background:radial-gradient(circle at 30% 0%,var(--bg2),var(--bg1) 70%);overflow-x:hidden}
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;
+  :root{
+    --gold:#ffd54a;--gold2:#ff9f1a;--bg1:#14002a;--bg2:#3f0a55;--pink:#ff2e93;--cyan:#27f0ff;--green:#5dffa0;--red:#ff5c6c;
+    --panel:rgba(18,4,38,.82);--panel2:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--muted:rgba(255,255,255,.62);
+    --h:0; /* nivelul de hype 0..1, setat din JS */
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+    background:radial-gradient(ellipse at 30% -10%,var(--bg2),var(--bg1) 65%) fixed;overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:calc(.12 + var(--h)*.2);
     background:conic-gradient(from 0deg at 50% -10%,transparent 0 8%,var(--pink) 9% 11%,transparent 12% 20%,var(--cyan) 21% 23%,transparent 24% 40%,var(--gold) 41% 43%,transparent 44% 60%,var(--pink) 61% 63%,transparent 64% 100%);
-    animation:spin 14s linear infinite;transform-origin:50% -10%}
-  @keyframes spin{50%{filter:hue-rotate(90deg)}}
-  header{text-align:center;padding:14px 10px 0;position:relative}
-  h1{margin:0;font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:1px;
-    background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 0 30px rgba(255,46,147,.4)}
-  .sub{opacity:.8;font-size:.9rem}
-  .layout{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1050px;margin:14px auto;padding:0 12px}
-  @media(max-width:760px){.layout{grid-template-columns:1fr}}
-  .card{background:rgba(10,0,25,.7);border:2px solid rgba(255,213,74,.5);border-radius:18px;padding:14px;backdrop-filter:blur(4px)}
-  .money{font-size:clamp(2rem,7vw,3.2rem);font-weight:900;color:var(--gold);text-shadow:0 0 18px rgba(255,213,74,.6);text-align:center}
-  .rank{text-align:center;color:var(--cyan);font-weight:700;margin-bottom:4px}
-  .stats{display:flex;justify-content:space-around;font-size:.9rem;opacity:.9;margin:6px 0}
-  .stage{position:relative;height:300px;display:flex;align-items:center;justify-content:center}
-  #mic{font-size:150px;line-height:1;cursor:pointer;background:none;border:none;filter:drop-shadow(0 0 25px var(--pink));
-    transition:transform .06s;padding:0}
-  #mic:active,#mic.hit{transform:scale(.86) rotate(-6deg)}
-  .float{position:absolute;pointer-events:none;font-weight:900;font-size:1.5rem;color:var(--gold);text-shadow:0 2px 6px #000;
-    animation:up 1s ease-out forwards;z-index:5;white-space:nowrap}
-  @keyframes up{to{transform:translateY(-110px);opacity:0}}
+    animation:disco 14s linear infinite}
+  @keyframes disco{50%{filter:hue-rotate(90deg)}}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .muted{color:var(--muted)}
+  kbd{font:inherit;font-size:.8em;padding:1px 6px;border-radius:5px;border:1px solid var(--line);border-bottom-width:2px;background:var(--panel2)}
+
+  /* ---------- Bara de sus ---------- */
+  .topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:10px;padding:10px 16px;
+    background:rgba(20,0,42,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .brand{font-family:"Trebuchet MS",sans-serif;font-weight:900;font-size:1.25rem;letter-spacing:.5px;white-space:nowrap;
+    background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .mini{display:none;margin-left:auto;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tools{margin-left:auto;display:flex;gap:6px}
+  .icon{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:1.05rem;
+    display:grid;place-items:center;transition:background .15s,border-color .15s}
+  .icon:hover{background:rgba(255,255,255,.12)}
+  .icon[aria-pressed="true"]{border-color:var(--cyan);background:rgba(39,240,255,.15)}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(330px,1fr) minmax(380px,1.25fr);gap:18px;max-width:1180px;margin:18px auto;padding:0 16px;align-items:start}
+  .card{background:var(--panel);border:1px solid rgba(255,213,74,.28);border-radius:var(--radius);padding:18px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .stagecard{position:sticky;top:76px;text-align:center}
+  .panel{position:sticky;top:76px;display:flex;flex-direction:column;max-height:calc(100vh - 94px);padding:0;overflow:hidden}
+
+  /* ---------- Scena ---------- */
+  .rankrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.85rem}
+  .layout>*{min-width:0}
+  .rank{color:var(--cyan);font-weight:800;font-size:.95rem;text-align:left;white-space:nowrap}
+  #nextRank{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+  .bar>div{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .3s}
+  .money{margin-top:14px;font-family:"Trebuchet MS",sans-serif;font-size:clamp(2.4rem,6vw,3.4rem);font-weight:900;line-height:1.05;color:var(--gold);
+    text-shadow:0 0 22px rgba(255,213,74,.45);font-variant-numeric:tabular-nums}
+  .money small{font-size:.45em;color:#ffe9a8;margin-left:4px}
+  .rates{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .pill{padding:5px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:.85rem;font-variant-numeric:tabular-nums}
+  .pill b{color:#fff}
+  .stage{position:relative;height:250px;display:grid;place-items:center;margin:4px 0}
+  .spot{position:absolute;width:230px;height:230px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,46,147,.55),rgba(255,46,147,.12) 45%,transparent 70%);
+    transform:scale(calc(.75 + var(--h)*.45));opacity:calc(.45 + var(--h)*.55);transition:transform .15s}
+  .spot::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px dashed rgba(255,213,74,calc(.15 + var(--h)*.6));
+    animation:rot 9s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  #mic{position:relative;font-size:130px;line-height:1;cursor:pointer;background:none;border:none;padding:10px;border-radius:50%;
+    filter:drop-shadow(0 0 calc(14px + var(--h)*26px) var(--pink));transition:transform .07s;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none}
+  #mic:hover{transform:scale(1.04)}
+  #mic.hit{transform:scale(.88) rotate(-7deg)}
+  .float{position:absolute;pointer-events:none;font-weight:900;font-size:1.35rem;color:var(--gold);text-shadow:0 2px 6px #000;
+    animation:up .9s ease-out forwards;z-index:5;white-space:nowrap;transform:translateX(-50%)}
+  @keyframes up{to{transform:translate(-50%,-100px);opacity:0}}
+  .hypehead{display:flex;justify-content:space-between;font-size:.8rem;font-weight:800;letter-spacing:.5px;margin-bottom:5px}
+  .hypehead span:last-child{color:var(--muted);font-weight:600;letter-spacing:0}
+  .hype{height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,46,147,.5)}
+  .hype>div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));box-shadow:0 0 12px var(--pink)}
+  .fx{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:30px;margin-top:10px}
+  .chip{padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800;background:rgba(39,240,255,.15);border:1px solid rgba(39,240,255,.5);color:#cffcff}
+  .chip.bad{background:rgba(255,92,108,.15);border-color:rgba(255,92,108,.6);color:#ffd0d5}
+  .chip.gold{background:rgba(255,213,74,.15);border-color:rgba(255,213,74,.6);color:#fff1c2}
+  .fan{margin:8px 0 0;font-style:italic;color:#ffe9a8;min-height:1.4em;transition:opacity .3s}
+  .hint{margin:8px 0 0;font-size:.78rem;color:var(--muted)}
+
+  /* ---------- Taburi ---------- */
+  .tabs{display:flex;gap:4px;padding:10px 10px 0;border-bottom:1px solid var(--line);flex:none}
+  .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border:none;background:none;cursor:pointer;
+    border-radius:12px 12px 0 0;font-weight:800;font-size:.92rem;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tab:hover{color:#fff;background:var(--panel2)}
+  .tab[aria-selected="true"]{color:var(--gold);border-bottom-color:var(--gold);background:rgba(255,213,74,.07)}
+  .badge{min-width:20px;padding:1px 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:.7rem;font-weight:900;line-height:1.5}
+  .badge:empty{display:none}
+  .pane{overflow:auto;padding:12px 14px 16px;flex:1;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:.85rem}
+  .seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+  .seg button{border:none;background:none;cursor:pointer;padding:5px 12px;border-radius:9px;font-weight:800;font-size:.82rem;color:var(--muted)}
+  .seg button.on{background:var(--gold);color:#2a0840}
+
+  /* ---------- Rânduri din magazin ---------- */
+  .list{display:flex;flex-direction:column;gap:7px}
+  .item{position:relative;display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:10px 12px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;overflow:hidden;
+    transition:background .12s,border-color .12s,transform .08s}
+  .item .ic{font-size:30px;text-align:center;line-height:1}
+  .item .info{display:flex;flex-direction:column;min-width:0}
+  .item .nm{font-weight:800;font-size:.95rem}
+  .item small{font-size:.78rem;color:var(--muted);line-height:1.3}
+  .item .meta{color:var(--cyan)}
+  .item .meta:empty{display:none}
+  .item .price{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .item .c{font-weight:900;color:var(--gold);font-size:.9rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .item .own{font-family:"Trebuchet MS",sans-serif;font-size:1.35rem;font-weight:900;color:rgba(255,255,255,.85);line-height:1}
+  .item .own:empty{display:none}
+  .item .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
+  .item .prog i{display:block;height:100%;width:0;background:rgba(255,213,74,.55)}
+  .item.ok{border-color:rgba(255,213,74,.55);background:rgba(255,213,74,.08)}
+  .item.ok:hover{background:rgba(255,213,74,.16)}
+  .item.ok:active{transform:scale(.985)}
+  .item.ok .prog i{background:var(--gold)}
+  .item.off{cursor:default}
+  .item.off .ic,.item.off .nm{opacity:.6}
+  .item.off .c{color:rgba(255,213,74,.55)}
+  .item.mystery{border-style:dashed}
+  .item.mystery .ic,.item.mystery .nm{opacity:.45}
+  .item.max .c{color:var(--green)}
+  .item.p .prog{height:4px}
+  .item.p .prog i,.item.p.ok .prog i{background:var(--cyan)}
+  .item.bump{animation:bump .25s}
+  @keyframes bump{40%{transform:scale(1.02);background:rgba(255,213,74,.3)}}
+  h3{margin:18px 0 8px;font-size:.95rem;color:var(--gold);display:flex;justify-content:space-between;align-items:baseline}
+  h3 small{color:var(--cyan);font-weight:700}
+
+  /* ---------- Prestigiu ---------- */
+  .album{padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(39,240,255,.12),rgba(255,46,147,.14));border:1px solid rgba(39,240,255,.45)}
+  .discrow{display:flex;align-items:center;gap:12px}
+  .discic{font-size:44px;animation:rot 6s linear infinite;display:inline-block}
+  .discrow .big{font-size:1.2rem;font-weight:900}
+  .discrow .big b{color:var(--cyan);font-size:1.5rem}
+  .gain{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:.88rem}
+  .gain b{font-size:1.2rem;color:var(--gold)}
+  .primary{display:block;width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;cursor:pointer;font-weight:900;font-size:.95rem;
+    background:linear-gradient(90deg,var(--pink),var(--gold2));color:#fff;box-shadow:0 6px 18px rgba(255,46,147,.35)}
+  .primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;filter:grayscale(.5)}
+  .note{display:block;margin-top:8px;font-size:.76rem;color:var(--muted)}
+
+  /* ---------- Realizări ---------- */
+  .achhead{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-weight:800}
+  .achhead .bar{flex:1;margin:0}
+  .achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+  .ach{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:.78rem;line-height:1.25}
+  .ach .ai{font-size:22px;filter:grayscale(1);opacity:.35}
+  .ach span:last-child{color:var(--muted)}
+  .ach.on{border-color:rgba(255,213,74,.5);background:rgba(255,213,74,.1)}
+  .ach.on .ai{filter:none;opacity:1}
+  .ach.on span:last-child{color:#fff}
+
+  /* ---------- Suprapuneri: bonus, evenimente, toast, dialog ---------- */
   .fall{position:fixed;top:-40px;font-size:2rem;pointer-events:none;z-index:4;animation:fall 2.4s linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-  .hype{height:16px;background:#2a0840;border-radius:10px;overflow:hidden;border:1px solid var(--pink)}
-  .hype>div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .1s}
-  .hypelbl{font-size:.85rem;text-align:center;margin-top:4px;height:1.2em}
-  .fan{text-align:center;font-style:italic;min-height:2.6em;margin-top:8px;color:#ffe9a8}
-  h2{margin:0 0 8px;font-size:1.1rem;color:var(--gold)}
-  .shop{display:flex;flex-direction:column;gap:7px;max-height:520px;overflow:auto;padding-right:4px}
-  .item{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);cursor:pointer;transition:.1s}
-  .item:hover:not(.off){background:rgba(255,213,74,.18);transform:translateX(3px)}
-  .item.off{opacity:.45;cursor:not-allowed}
-  .item .ic{font-size:30px;text-align:center}
-  .item b{display:block}.item small{opacity:.75}
-  .item .cost{font-weight:800;color:var(--gold);text-align:right;font-size:.9rem}
-  .item .own{color:var(--cyan);font-size:.8rem}
-  .prest{margin-top:10px;padding:10px;border-radius:14px;text-align:center;font-size:.9rem;
-    background:linear-gradient(135deg,rgba(39,240,255,.15),rgba(255,46,147,.15));border:1px solid var(--cyan)}
-  .prest b{color:var(--cyan)}
-  #prestBtn{margin-top:6px;background:linear-gradient(90deg,var(--pink),var(--gold2));border:none;color:#fff;font-weight:800;
-    padding:8px 14px;border-radius:20px;cursor:pointer;font-size:.9rem}
-  #prestBtn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
-  .ach{display:flex;flex-wrap:wrap;gap:6px}
-  .ach span{font-size:24px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.08);filter:grayscale(1);opacity:.4}
-  .ach span.on{filter:none;opacity:1;background:rgba(255,213,74,.2)}
-  #bonus{position:fixed;font-size:64px;cursor:pointer;z-index:20;animation:wob .5s infinite alternate;filter:drop-shadow(0 0 14px var(--gold))}
+  #bonus{position:fixed;font-size:60px;line-height:1;cursor:pointer;z-index:20;background:none;border:none;padding:6px;
+    animation:wob .5s infinite alternate;filter:drop-shadow(0 0 16px var(--gold))}
   @keyframes wob{to{transform:rotate(14deg) scale(1.15)}}
-  #toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,120px);background:var(--gold);color:#2a0840;font-weight:800;
-    padding:10px 18px;border-radius:30px;transition:transform .3s;z-index:30;max-width:90vw;text-align:center}
-  #toast.show{transform:translate(-50%,0)}
-  button.small{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:.8rem}
-  .fx{min-height:1.3em;margin-top:8px;text-align:center;font-size:.85rem;color:var(--cyan);font-weight:700}
-  #evt{position:fixed;top:-140px;left:50%;transform:translateX(-50%);z-index:40;max-width:min(92vw,520px);text-align:center;
-    padding:12px 20px;border-radius:16px;font-weight:800;color:#2a0840;background:linear-gradient(90deg,#7dffb0,var(--gold));
-    border:3px solid #fff;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:top .4s cubic-bezier(.2,1.4,.4,1)}
-  #evt.bad{background:linear-gradient(90deg,#ff6b6b,#ff9f1a)}
-  #evt.show{top:14px}
+  #evt{position:fixed;top:-160px;left:50%;transform:translateX(-50%);z-index:40;width:max-content;max-width:min(92vw,520px);text-align:center;
+    padding:12px 22px;border-radius:16px;font-weight:800;color:#2a0840;background:linear-gradient(90deg,#7dffb0,var(--gold));cursor:pointer;
+    border:3px solid #fff;box-shadow:0 10px 34px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.2,1.4,.4,1)}
+  #evt.bad{background:linear-gradient(90deg,#ff7a85,#ffae4a)}
+  #evt.show{top:70px}
   #evt .em{font-size:2rem;display:block}
-  #mute,#music{position:absolute;right:14px;z-index:6}
-  #mute{top:14px} #music{top:46px}
-  footer{text-align:center;opacity:.6;font-size:.8rem;padding:6px 0 24px;position:relative}
+  #toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;
+    pointer-events:none;width:max-content;max-width:92vw}
+  .toast{background:var(--gold);color:#2a0840;font-weight:800;padding:9px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.4);
+    text-align:center;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s}
+  .toast.show{opacity:1;transform:none}
+  dialog{border:1px solid rgba(255,213,74,.4);border-radius:18px;background:#1d0636;color:#fff;padding:20px;width:min(92vw,420px);
+    box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  dialog::backdrop{background:rgba(5,0,15,.65);backdrop-filter:blur(3px)}
+  dialog h2{margin:0 0 10px;font-size:1.15rem;color:var(--gold)}
+  dialog p{margin:0 0 6px;line-height:1.45;color:rgba(255,255,255,.85)}
+  .dlgbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .btn{padding:9px 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:800}
+  .btn:hover{background:rgba(255,255,255,.12)}
+  .btn.go{background:linear-gradient(90deg,var(--pink),var(--gold2));border:none}
+  .btn.danger{background:var(--red);border:none}
+  .stats{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:6px 0 14px;font-size:.9rem}
+  .stats dd{margin:0;font-weight:800;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+  .stats dt{color:var(--muted)}
+  .setrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;padding:4px 16px 70px}
+
+  /* ---------- Telefon ---------- */
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr;margin-top:12px;gap:12px;padding:0 10px}
+    .stagecard,.panel{position:static;max-height:none}
+    .panel{overflow:visible}
+    .pane{overflow:visible}
+    .mini{display:block}
+    .tools{margin-left:8px}
+    .brand{font-size:1.05rem}
+    .stage{height:200px}
+    #mic{font-size:105px}
+    .spot{width:180px;height:180px}
+    .card{padding:14px}
+    .tabs{position:sticky;top:59px;z-index:5;background:#1d0636;border-radius:var(--radius) var(--radius) 0 0}
+  }
+  @media (min-width:821px) and (max-height:700px){ .stagecard{position:static} }
+  @media (max-width:420px){
+    .brand span{display:none}
+    .tabs{gap:2px;padding:8px 6px 0}
+    .tab{font-size:.8rem;padding:10px 2px;gap:4px;min-width:0}
+    .item{grid-template-columns:38px 1fr auto;gap:8px;padding:9px 10px 11px}
+    .item .ic{font-size:26px}
+  }
+  @media (hover:none){ .hint{display:none} }
+  @media (prefers-reduced-motion:reduce){
+    body::before,.spot::after,.discic,#bonus{animation:none}
+    .fall{display:none}
+    *{transition-duration:.01ms!important}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>🎤 MANELE TYCOON 💰</h1>
-  <button class="small" id="mute">🔊 Sunet</button>
-  <button class="small" id="music">🎵 Muzică: OFF</button>
-  <div class="sub">De la nunta din bloc până la Arena Națională. Dă-i bani artistului!</div>
+<header class="topbar">
+  <div class="brand">🎤 <span>MANELE TYCOON</span></div>
+  <div class="mini" id="mini" aria-hidden="true">0 lei</div>
+  <div class="tools">
+    <button class="icon" id="mute" type="button" aria-label="Efecte sonore" title="Efecte sonore">🔊</button>
+    <button class="icon" id="music" type="button" aria-label="Muzică" title="Muzică 8-bit" aria-pressed="false">🎵</button>
+    <button class="icon" id="settingsBtn" type="button" aria-label="Setări și statistici" title="Setări și statistici">⚙️</button>
+  </div>
 </header>
 
-<div class="layout">
-  <section class="card">
-    <div class="rank" id="rank">Cântăreț de bloc</div>
-    <div class="money"><span id="money">0</span> lei</div>
-    <div class="stats"><span>⚡ <b id="cps">0</b> lei/sec</span><span>👆 <b id="cpc">1</b> lei/click</span></div>
-    <div class="stage"><button id="mic" aria-label="Cântă">🎤</button></div>
-    <div class="hype"><div id="hypebar"></div></div>
-    <div class="hypelbl" id="hypelbl">Dă click rapid ca să faci HYPE!</div>
-    <div class="fx" id="fx"></div>
-    <div class="prest">
-      💿 Discuri de platină: <b id="disc">0</b> (bonus permanent: <b id="dmult">x1</b>)<br>
-      <small id="pinfo"></small><br>
-      <button id="prestBtn">Lansează un album nou 💿</button>
+<main class="layout">
+  <section class="card stagecard" aria-label="Scena">
+    <div class="rankrow"><span class="rank" id="rank">Cântăreț de bloc</span><span class="muted" id="nextRank"></span></div>
+    <div class="bar" title="Progres spre rangul următor"><div id="rankfill"></div></div>
+    <div class="money"><span id="money">0</span><small>lei</small></div>
+    <div class="rates">
+      <span class="pill" title="Venit pe secundă">⚡ <b id="cps">0</b> /sec</span>
+      <span class="pill" title="Câștig pe click">👆 <b id="cpc">1</b> /click</span>
     </div>
-    <div class="fan" id="fan">„Hai, dă-i drumul, nea!”</div>
+    <div class="stage"><div class="spot"></div><button id="mic" type="button" aria-label="Cântă (tasta Space)">🎤</button></div>
+    <div class="hypehead"><span>🔥 HYPE</span><span id="hypelbl">Dă click rapid!</span></div>
+    <div class="hype" role="progressbar" aria-label="Hype" aria-valuemin="0" aria-valuemax="100"><div id="hypebar"></div></div>
+    <div class="fx" id="fx" aria-live="polite"></div>
+    <p class="fan" id="fan">„Hai, dă-i drumul, nea!”</p>
+    <p class="hint">Apasă <kbd>Space</kbd> ca să cânți</p>
   </section>
 
-  <section class="card">
-    <h2>🛒 Magazin & Echipă</h2>
-    <div class="shop" id="shop"></div>
-    <h2 style="margin-top:14px">💿 Magazin de prestigiu <small id="pavail" style="color:var(--cyan)"></small></h2>
-    <div class="shop" id="pshop" style="max-height:none"></div>
-    <h2 style="margin-top:14px">🏆 Realizări</h2>
-    <div class="ach" id="ach"></div>
-    <p style="text-align:right;margin:10px 0 0"><button class="small" id="reset">Resetează jocul</button></p>
+  <section class="card panel" aria-label="Magazin">
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" type="button" data-tab="shop" aria-selected="true">🛒 Magazin <span class="badge" id="bShop"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="prest" aria-selected="false">💿 Prestigiu <span class="badge" id="bPrest"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="ach" aria-selected="false">🏆 Realizări <span class="badge" id="bAch"></span></button>
+    </nav>
+
+    <div class="pane" id="tab-shop" role="tabpanel">
+      <div class="toolbar">
+        <span class="muted">Cumpără câte:</span>
+        <div class="seg" id="qty"><button type="button" data-q="1" class="on">x1</button><button type="button" data-q="10">x10</button><button type="button" data-q="max">Max</button></div>
+      </div>
+      <div class="list" id="shop"></div>
+    </div>
+
+    <div class="pane" id="tab-prest" role="tabpanel" hidden>
+      <div class="album">
+        <div class="discrow">
+          <span class="discic">💿</span>
+          <div>
+            <div class="big"><b id="disc">0</b> discuri de platină</div>
+            <div class="muted" style="font-size:.85rem">Bonus permanent <b id="dmult" style="color:#fff">x1.0</b> la tot · <b id="davail" style="color:#fff">0</b> de cheltuit</div>
+          </div>
+        </div>
+        <div class="gain"><span>Un album nou îți aduce acum</span><b id="pgain">—</b></div>
+        <div class="bar"><div id="pfill"></div></div>
+        <small class="note" id="pinfo"></small>
+        <button class="primary" id="prestBtn" type="button">Lansează un album nou 💿</button>
+        <small class="note">Banii și cumpărăturile se resetează. Discurile, upgrade-urile permanente și realizările rămân.</small>
+      </div>
+      <h3>Upgrade-uri permanente <small id="pavail"></small></h3>
+      <div class="list" id="pshop"></div>
+    </div>
+
+    <div class="pane" id="tab-ach" role="tabpanel" hidden>
+      <div class="achhead"><span id="achCount">0/0</span><div class="bar"><div id="achfill"></div></div></div>
+      <div class="achgrid" id="ach"></div>
+    </div>
   </section>
-</div>
-<footer>Joc umoristic, făcut cu drag pentru cultura manelelor. Se salvează automat. 🇷🇴</footer>
-<div id="evt"></div>
-<div id="toast"></div>
+</main>
+<footer>Joc umoristic, făcut cu drag pentru cultura manelelor. Progresul se salvează automat. 🇷🇴</footer>
+
+<div id="evt" role="status" aria-live="assertive" title="Click ca să închizi"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <h2 id="dlgT"></h2>
+    <div id="dlgB"></div>
+    <div class="dlgbtns"><button class="btn" value="no">Anulează</button><button class="btn go" value="ok" id="dlgOk">OK</button></div>
+  </form>
+</dialog>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>⚙️ Setări și statistici</h2>
+    <dl class="stats" id="statsList"></dl>
+    <div class="setrow"><span>Efecte sonore</span><button class="btn" type="button" id="setSfx"></button></div>
+    <div class="setrow"><span>Muzică 8-bit</span><button class="btn" type="button" id="setMusic"></button></div>
+    <div class="setrow"><span>Șterge tot progresul</span><button class="btn danger" type="button" id="reset">Resetează</button></div>
+    <div class="dlgbtns"><button class="btn" value="close">Închide</button></div>
+  </form>
+</dialog>
 
 <script>
 // ---------- Date ----------
@@ -129,8 +329,6 @@ const items = [
   {id:'bmw',   ic:'🚗', name:'BMW cu boxe în portbagaj', desc:'+4.000 lei/sec',    type:'cps',   val:4000, base:600000},
   {id:'villa', ic:'🏰', name:'Vilă cu piscină și leu',  desc:'+25.000 lei/sec',    type:'cps',   val:25000,base:4500000},
   {id:'arena', ic:'🏟️', name:'Concert la Arena Națională', desc:'+200.000 lei/sec', type:'cps',  val:200000,base:40000000},
-];
-items.push(
   {id:'teeth', ic:'🦷', name:'Dinți de aur',              desc:'+1.500 lei/click',      type:'click', val:1500,   base:800000},
   {id:'boxe',  ic:'🔊', name:'Boxe cât blocul',           desc:'+12.000 lei/click',     type:'click', val:12000,  base:12000000},
   {id:'fur',   ic:'🧥', name:'Haină de blană în iulie',   desc:'+100.000 lei/click',    type:'click', val:100000, base:150000000},
@@ -143,7 +341,7 @@ items.push(
   {id:'tv',    ic:'📡', name:'Post TV de manele 24/7',    desc:'+500.000 lei/sec',      type:'cps',   val:500000, base:100000000},
   {id:'euro',  ic:'🌍', name:'Eurovision (cu pirotehnie)',desc:'+3.000.000 lei/sec',    type:'cps',   val:3000000,base:600000000},
   {id:'moon',  ic:'🚀', name:'Concert pe Lună',           desc:'+25.000.000 lei/sec',   type:'cps',   val:25000000,base:5000000000},
-);
+];
 items.sort((a,b)=>a.base-b.base);
 const ranks = [
   [0,'Cântăreț de bloc'],[500,'Vedeta nunților din cartier'],[10000,'Star pe TikTok'],
@@ -158,7 +356,7 @@ const pitems = [
   {id:'hype',   ic:'🔥', name:'Hype persistent',        desc:'Bara de hype scade cu 12% mai încet',       base:3, grow:2, max:5},
   {id:'bonus',  ic:'🤑', name:'Fani generoși',          desc:'Bonusuri 💰 cu 15% mai dese și +20% mai mari', base:3, grow:2, max:5},
   {id:'auto',   ic:'🕴️', name:'Bodyguard cu microfon',  desc:'Dă singur 0,5 click-uri/sec per nivel',     base:5, grow:2, max:5},
-  {id:'shield', ic:'🛡️', name:'Asigurare de petrecere', desc:'Evenimentele rele sunt cu 15% mai slabe și cu 5% mai rare per nivel', base:3, grow:2, max:5},
+  {id:'shield', ic:'🛡️', name:'Asigurare de petrecere', desc:'Evenimentele rele: -15% pagubă și -5% șanse per nivel', base:3, grow:2, max:5},
   {id:'offline',ic:'🌙', name:'Cântă și când dormi',    desc:'Venit offline: 10% per nivel, până la 4 ore', base:4, grow:2, max:5},
 ];
 const pcost=p=>Math.ceil(p.base*Math.pow(p.grow,lvl(p.id)));
@@ -208,7 +406,7 @@ const achs = [
   {ic:'🏴‍☠️', n:'1 trilion de lei', c:s=>s.total>=1e12},
   {ic:'🖱️', n:'100.000 de click-uri', c:s=>s.clicks>=1e5},
   {ic:'🛍️', n:'Ai cumpărat 200 de lucruri', c:s=>Object.values(s.own).reduce((a,b)=>a+b,0)>=200},
-  {ic:'🎻', n:'Echipă completă (un exemplar din fiecare venit pasiv)', c:s=>items.filter(i=>i.type==='cps').every(i=>(s.own[i.id]||0)>=1)},
+  {ic:'🎻', n:'Echipă completă (câte unul din fiecare venit pasiv)', c:s=>items.filter(i=>i.type==='cps').every(i=>(s.own[i.id]||0)>=1)},
   {ic:'👑', n:'Ai ajuns Împăratul Manelelor', c:s=>s.total>=1e10},
 ];
 
@@ -218,81 +416,152 @@ let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0
 try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
 let hype=0, multTimer=0, mult=1, last=performance.now();
 let tm={click:0,cps:0,disc:0,out:0}; // timere pentru evenimente (secunde rămase)
+let buyQty=1, newAch=0, rankI=-1;
 
 const $=id=>document.getElementById(id);
+const set=(el,t)=>{ if(el._t!==t){ el.textContent=t; el._t=t; } };   // scrie în DOM doar când se schimbă
 const lvl=id=>S.pu[id]||0;
 const cost=it=>Math.ceil(it.base*Math.pow(1.15,S.own[it.id]||0)*Math.pow(0.96,lvl('cheap'))*(tm.disc>0?0.7:1));
 const fmt=n=>{ if(n<1e4) return Math.floor(n).toLocaleString('ro-RO');
-  const u=['','K','M','mld','T']; let i=0; while(n>=1000&&i<u.length-1){n/=1000;i++}
+  const u=['','K','M','mld','T','Q']; let i=0; while(n>=1000&&i<u.length-1){n/=1000;i++}
   return n.toFixed(n<10?2:n<100?1:0)+' '+u[i]; };
-const perClick=()=>{ let v=1; items.filter(i=>i.type==='click').forEach(i=>v+=i.val*(S.own[i.id]||0));
-  return v*(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1); };
-const perSec=()=>{ let v=0; items.filter(i=>i.type==='cps').forEach(i=>v+=i.val*(S.own[i.id]||0));
-  return v*mult*discMult()*(1+0.25*lvl('cpsx'))*(tm.cps>0?4:1)*(tm.out>0?0:1); };
 // ---- Prestigiu: discuri de platină, +10% permanent la tot, per disc ----
 const discMult=()=>1+0.1*S.disc;
 const discGain=()=>Math.floor(Math.sqrt(Math.max(0,S.total-S.base)/1e6));
+const clickMul=()=>(1+hype/100)*mult*discMult()*(1+0.25*lvl('clickx'))*(tm.click>0?5:1);
+const cpsMul=()=>mult*discMult()*(1+0.25*lvl('cpsx'))*(tm.cps>0?4:1)*(tm.out>0?0:1);
+const perClick=()=>{ let v=1; items.forEach(i=>{ if(i.type==='click') v+=i.val*(S.own[i.id]||0); }); return v*clickMul(); };
+const perSec=()=>{ let v=0; items.forEach(i=>{ if(i.type==='cps') v+=i.val*(S.own[i.id]||0); }); return v*cpsMul(); };
+
+// cost pentru n bucăți și câte îți permiți (pentru x10 / Max)
+function costN(it,n){ const own=S.own[it.id]||0; let s=0;
+  for(let k=0;k<n;k++) s+=Math.ceil(it.base*Math.pow(1.15,own+k)*Math.pow(0.96,lvl('cheap'))*(tm.disc>0?0.7:1));
+  return s; }
+function maxAfford(it){ const own=S.own[it.id]||0; let s=0,n=0;
+  while(n<1000){ const c=Math.ceil(it.base*Math.pow(1.15,own+n)*Math.pow(0.96,lvl('cheap'))*(tm.disc>0?0.7:1));
+    if(s+c>S.money) break; s+=c; n++; }
+  return n; }
+const qtyFor=it=>buyQty==='max'?Math.max(1,maxAfford(it)):buyQty;
 
 // ---------- UI ----------
+const R={};
+function row(cls,ic,name,desc){
+  const d=document.createElement('button'); d.type='button'; d.className='item '+cls;
+  d.innerHTML=`<span class="ic"></span><span class="info"><b class="nm"></b><small class="ds"></small><small class="meta"></small></span>
+    <span class="price"><span class="own"></span><span class="c"></span></span><span class="prog"><i></i></span>`;
+  const r={d,ic:d.querySelector('.ic'),nm:d.querySelector('.nm'),ds:d.querySelector('.ds'),meta:d.querySelector('.meta'),
+    own:d.querySelector('.own'),c:d.querySelector('.c'),prog:d.querySelector('.prog i')};
+  set(r.ic,ic); set(r.nm,name); set(r.ds,desc); return r;
+}
 function buildShop(){
-  $('shop').innerHTML='';
-  items.forEach(it=>{
-    const d=document.createElement('div'); d.className='item'; d.id='it_'+it.id;
-    d.innerHTML=`<div class="ic">${it.ic}</div><div><b>${it.name}</b><small>${it.desc}</small></div>
-      <div class="cost"><span class="c"></span><div class="own"></div></div>`;
-    d.onclick=()=>buy(it); $('shop').appendChild(d);
-  });
-  $('pshop').innerHTML='';
-  pitems.forEach(p=>{
-    const d=document.createElement('div'); d.className='item'; d.id='pu_'+p.id;
-    d.innerHTML=`<div class="ic">${p.ic}</div><div><b>${p.name}</b><small>${p.desc}</small></div>
-      <div class="cost"><span class="c"></span><div class="own"></div></div>`;
-    d.onclick=()=>buyP(p); $('pshop').appendChild(d);
-  });
-  $('ach').innerHTML=achs.map((a,i)=>`<span id="a${i}" title="${a.n}">${a.ic}</span>`).join('');
+  $('shop').innerHTML=''; $('pshop').innerHTML=''; $('ach').innerHTML='';
+  items.forEach(it=>{ const r=row('',it.ic,it.name,it.desc); r.d.onclick=()=>buy(it,qtyFor(it)); $('shop').appendChild(r.d); R[it.id]=r; });
+  pitems.forEach(p=>{ const r=row('p',p.ic,p.name,p.desc); r.d.onclick=()=>buyP(p); $('pshop').appendChild(r.d); R['p_'+p.id]=r; });
+  R.ach=achs.map(a=>{ const d=document.createElement('div'); d.className='ach'; d.title=a.n;
+    d.innerHTML=`<span class="ai">${a.ic}</span><span>${a.n}</span>`; $('ach').appendChild(d); return d; });
 }
 function refresh(){
-  $('money').textContent=fmt(S.money);
-  $('cps').textContent=fmt(perSec());
-  $('cpc').textContent=fmt(perClick());
-  items.forEach(it=>{
-    const d=$('it_'+it.id), c=cost(it);
-    d.classList.toggle('off',S.money<c);
-    d.querySelector('.c').textContent=fmt(c)+' lei';
-    d.querySelector('.own').textContent='ai: '+(S.own[it.id]||0);
+  const cps=perSec(), cpc=perClick(), cM=cpsMul(), kM=clickMul();
+  set($('money'),fmt(S.money)); set($('mini'),fmt(S.money)+' lei'); set($('cps'),fmt(cps)); set($('cpc'),fmt(cpc));
+
+  // magazin: arată ce ai/îți permiți + următorul; al doilea e „mister”, restul ascunse
+  let reach=1; items.forEach((it,i)=>{ if((S.own[it.id]||0)>0||S.money>=cost(it)) reach=Math.max(reach,i+1); });
+  let afford=0;
+  items.forEach((it,i)=>{
+    const r=R[it.id], own=S.own[it.id]||0, mys=i===reach;
+    r.d.hidden=i>reach;
+    if(r.d.hidden) return;
+    r.d.classList.toggle('mystery',mys);
+    set(r.ic,mys?'❓':it.ic); set(r.nm,mys?'???':it.name); set(r.ds,mys?'Strânge mai mulți bani ca să afli ce urmează…':it.desc);
+    const n=qtyFor(it), c=costN(it,n), ok=S.money>=c;
+    r.d.classList.toggle('ok',ok); r.d.classList.toggle('off',!ok);
+    if(ok&&!mys) afford++;
+    set(r.c,(n>1?'x'+n+' · ':'')+fmt(c)+' lei');
+    set(r.own,own?String(own):'');
+    set(r.meta,!own?'':it.type==='cps'
+      ? `produce ${fmt(it.val*own*cM)}/sec${cps>0?' · '+Math.round(it.val*own*cM/cps*100)+'%':''}`
+      : `+${fmt(it.val*own*kM)} la fiecare click`);
+    r.prog.style.width=Math.min(100,S.money/c*100)+'%';
+    r.d.setAttribute('aria-label',mys?'Upgrade necunoscut':`${it.name}, ${it.desc}, ${fmt(c)} lei, ai ${own}`);
   });
-  const pg=discGain();
-  const avail=S.disc-S.spent;
-  $('disc').textContent=S.disc+' (de cheltuit: '+avail+')';
-  $('pavail').textContent='— ai '+avail+' 💿';
-  pitems.forEach(p=>{
-    const d=$('pu_'+p.id), l=lvl(p.id), maxed=l>=p.max;
-    d.classList.toggle('off',maxed||avail<pcost(p));
-    d.querySelector('.c').textContent=maxed?'MAX':pcost(p)+' 💿';
-    d.querySelector('.own').textContent='nivel: '+l+'/'+p.max;
-  });
-$('dmult').textContent='x'+discMult().toFixed(1);
+  set($('bShop'),afford?String(afford):'');
+
+  // prestigiu
+  const pg=discGain(), avail=S.disc-S.spent, run=Math.max(0,S.total-S.base);
+  set($('disc'),String(S.disc)); set($('dmult'),'x'+discMult().toFixed(1)); set($('davail'),String(avail));
+  set($('pavail'),'ai '+avail+' 💿 de cheltuit');
+  set($('pgain'),pg>=1?`+${pg} 💿 (+${pg*10}%)`:'—');
+  const prevAt=pg*pg*1e6, nextAt=(pg+1)*(pg+1)*1e6;
+  $('pfill').style.width=Math.min(100,(run-prevAt)/(nextAt-prevAt)*100)+'%';
+  set($('pinfo'),pg<1?`Mai ai de strâns ${fmt(1e6-run)} lei în runda asta pentru primul disc.`
+    :`Următorul disc la ${fmt(nextAt)} lei câștigați în rundă (acum ${fmt(run)}).`);
   $('prestBtn').disabled=pg<1;
-  $('pinfo').textContent = pg<1 ? 'Câștigă 1 milion de lei în runda asta ca să lansezi primul album.'
-    : `Lansarea îți dă +${pg} disc${pg>1?'uri':''} (+${pg*10}% bonus). Pierzi banii și cumpărăturile.`;
-  let r=ranks[0][1]; ranks.forEach(x=>{if(S.total>=x[0])r=x[1]}); $('rank').textContent=r;
-  achs.forEach((a,i)=>{
-    const on=S.ach[i]; $('a'+i).classList.toggle('on',!!on);
-    if(!on&&a.c(S)){S.ach[i]=1;$('a'+i).classList.add('on');toast('🏆 Realizare: '+a.n);sfx.ach();}
+  let pAfford=0;
+  pitems.forEach(p=>{
+    const r=R['p_'+p.id], l=lvl(p.id), maxed=l>=p.max, ok=!maxed&&avail>=pcost(p);
+    if(ok) pAfford++;
+    r.d.classList.toggle('ok',ok); r.d.classList.toggle('off',!ok); r.d.classList.toggle('max',maxed);
+    set(r.c,maxed?'✔ MAX':pcost(p)+' 💿'); set(r.own,`${l}/${p.max}`);
+    r.prog.style.width=(l/p.max*100)+'%';
   });
+  set($('bPrest'),pg>=1?'+'+pg:pAfford?String(pAfford):'');
+
+  // rang
+  let ci=0; ranks.forEach((x,i)=>{ if(S.total>=x[0]) ci=i; });
+  if(rankI>=0&&ci>rankI){ toast('🎖️ Rang nou: '+ranks[ci][1]); sfx.ach(); }
+  rankI=ci;
+  const nx=ranks[ci+1];
+  set($('rank'),ranks[ci][1]); set($('nextRank'),nx?'→ '+nx[1]:'Rang maxim!');
+  $('rankfill').style.width=(nx?Math.min(100,(S.total-ranks[ci][0])/(nx[0]-ranks[ci][0])*100):100)+'%';
+
+  // realizări
+  let got=0;
+  achs.forEach((a,i)=>{
+    if(!S.ach[i]&&a.c(S)){ S.ach[i]=1; newAch++; toast('🏆 Realizare: '+a.n); sfx.ach(); }
+    if(S.ach[i]) got++;
+    R.ach[i].classList.toggle('on',!!S.ach[i]);
+  });
+  set($('achCount'),`${got}/${achs.length} deblocate`);
+  $('achfill').style.width=(got/achs.length*100)+'%';
+  set($('bAch'),newAch?String(newAch):'');
 }
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600);}
+function toast(t){
+  const box=$('toasts'), e=document.createElement('div'); e.className='toast'; e.textContent=t; box.appendChild(e);
+  while(box.children.length>3) box.firstChild.remove();
+  requestAnimationFrame(()=>e.classList.add('show'));
+  setTimeout(()=>{ e.classList.remove('show'); setTimeout(()=>e.remove(),300); },3200);
+}
 function floatText(x,y,t){
-  const e=document.createElement('div');e.className='float';e.textContent=t;
-  const st=document.querySelector('.stage').getBoundingClientRect();
-  e.style.left=(x-st.left)+'px';e.style.top=(y-st.top)+'px';
-  document.querySelector('.stage').appendChild(e);setTimeout(()=>e.remove(),1000);
+  const st=document.querySelector('.stage'), sr=st.getBoundingClientRect(), e=document.createElement('div');
+  e.className='float'; e.textContent=t;
+  e.style.left=(x-sr.left)+'px'; e.style.top=(y-sr.top-20)+'px';
+  st.appendChild(e); setTimeout(()=>e.remove(),900);
 }
 function rain(n=12,em=['💶','💵','💸','🪙']){
   for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fall';
     e.textContent=em[Math.random()*em.length|0];e.style.left=Math.random()*100+'vw';
     e.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3400);}
 }
+// dialog de confirmare (înlocuiește confirm())
+function ask(title,html,okText='OK',danger=false){
+  return new Promise(res=>{
+    const d=$('dlg'); $('dlgT').textContent=title; $('dlgB').innerHTML=html;
+    $('dlgOk').textContent=okText; $('dlgOk').className='btn '+(danger?'danger':'go');
+    d.returnValue=''; d.onclose=()=>res(d.returnValue==='ok'); d.showModal(); $('dlgOk').focus();
+  });
+}
+// taburi
+let curTab='shop';
+function showTab(t){
+  curTab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  ['shop','prest','ach'].forEach(x=>$('tab-'+x).hidden=x!==t);
+  if(t==='ach'){ newAch=0; refresh(); }
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('qty').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+  buyQty=b.dataset.q==='max'?'max':+b.dataset.q;
+  [...$('qty').children].forEach(x=>x.classList.toggle('on',x===b)); refresh(); };
 
 // ---------- Sunet (sintetizat cu Web Audio, fără fișiere) ----------
 let muted=false; try{ muted=localStorage.getItem(KEY+'_mute')==='1'; }catch(e){}
@@ -324,7 +593,6 @@ const sfx={
   cash(){ for(let i=0;i<8;i++) tone(1500+Math.random()*1500,.08,'square',.05,1.2,i*.05);
     tone(110,.25,'sine',.25,.4); },
   ach(){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.25,'sawtooth',.07,1,i*.09)); },
-  kick(){ tone(150,.18,'sine',.3,.3); },
   good(){ [659,784,988,1319].forEach((f,i)=>tone(f,.16,'triangle',.1,1,i*.07)); },
   bad(){ [392,330,262,196].forEach((f,i)=>tone(f,.22,'sawtooth',.08,.9,i*.12)); },
   prestige(){ tone(80,.6,'sine',.3,.3); [392,494,587,784,988,1175].forEach((f,i)=>tone(f,.4,'sawtooth',.07,1,.1+i*.1)); }
@@ -386,40 +654,54 @@ function startMusic(){
   },30);
 }
 function stopMusic(){ clearInterval(mTimer); mTimer=null; }
-function setMute(m){ muted=m; if(m) stopMusic(); else startMusic(); $('mute').textContent=m?'🔇 Mut':'🔊 Sunet';
+function soundLabels(){
+  $('mute').textContent=muted?'🔇':'🔊'; $('mute').setAttribute('aria-pressed',String(!muted));
+  $('mute').title=muted?'Efecte sonore: oprite':'Efecte sonore: pornite';
+  $('music').setAttribute('aria-pressed',String(musicOn)); $('music').title=musicOn?'Muzică: pornită':'Muzică: oprită';
+  $('setSfx').textContent=muted?'Oprite':'Pornite'; $('setMusic').textContent=musicOn?'Pornită':'Oprită';
+}
+function setMute(m){ muted=m; if(m) stopMusic(); else startMusic(); soundLabels();
   try{ localStorage.setItem(KEY+'_mute',m?'1':'0'); }catch(e){} }
-$('mute').onclick=()=>{ setMute(!muted); if(!muted) sfx.buy(); };
-setMute(muted);
-function musicLabel(){ $('music').textContent=musicOn?'🎵 Muzică: ON':'🎵 Muzică: OFF'; }
-$('music').onclick=()=>{
-  musicOn=!musicOn; gestured=true; musicLabel();
+function toggleMusic(){
+  musicOn=!musicOn; gestured=true; soundLabels();
   try{ localStorage.setItem(KEY+'_music',musicOn?'1':'0'); }catch(e){}
   musicOn ? startMusic() : stopMusic();
-};
-musicLabel();
+}
+$('mute').onclick=$('setSfx').onclick=()=>{ setMute(!muted); if(!muted) sfx.buy(); };
+$('music').onclick=$('setMusic').onclick=toggleMusic;
+setMute(muted);
 // browserele cer un gest al utilizatorului înainte de sunet: pornește muzica salvată la primul click/tastă
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{ if(!gestured){ gestured=true; startMusic(); } },{once:true}));
 document.addEventListener('visibilitychange',()=>{ document.hidden ? stopMusic() : startMusic(); });
 
 // ---------- Logica ----------
-function buy(it){
-  const c=cost(it); if(S.money<c){ sfx.no(); return; }
-  S.money-=c; S.own[it.id]=(S.own[it.id]||0)+1; sfx.buy(); refresh(); save();
+function buy(it,n=1){
+  let k=0;
+  while(k<n){ const c=cost(it); if(S.money<c) break; S.money-=c; S.own[it.id]=(S.own[it.id]||0)+1; k++; }
+  if(!k){ sfx.no(); return; }
+  sfx.buy(); const d=R[it.id].d; d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump');
+  refresh(); save();
 }
 $('mic').addEventListener('click',e=>{
   const g=perClick(); S.money+=g; S.total+=g; S.clicks++;
   hype=Math.min(100,hype+7); if(hype>=100) S.hit100=1; sfx.click();
-  const b=$('mic'); b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),60);
-  floatText(e.clientX||innerWidth/2,e.clientY||innerHeight/2,'+'+fmt(g));
-  if(S.clicks%25===0){ $('fan').textContent=fans[Math.random()*fans.length|0]; rain(5); }
+  const b=$('mic'); b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),70);
+  let x=e.clientX, y=e.clientY;
+  if(!x&&!y){ const r=b.getBoundingClientRect(); x=r.left+r.width/2+(Math.random()-.5)*80; y=r.top+r.height/3; }
+  floatText(x,y,'+'+fmt(g));
+  if(S.clicks%25===0){ newFan(); rain(5); }
   refresh();
 });
-// tastatura: spatiu
-addEventListener('keydown',e=>{ if(e.code==='Space'){e.preventDefault(); $('mic').click();} });
+// Space = cântă oriunde (fără auto-repeat la ținut apăsat), mai puțin în dialoguri
+addEventListener('keydown',e=>{
+  if(e.code!=='Space'||document.querySelector('dialog[open]')) return;
+  e.preventDefault(); if(!e.repeat) $('mic').click();
+});
+function newFan(){ const f=$('fan'); f.style.opacity=0; setTimeout(()=>{ f.textContent=fans[Math.random()*fans.length|0]; f.style.opacity=1; },300); }
 
 function spawnBonus(){
-  const b=document.createElement('div'); b.id='bonus'; b.textContent='💰';
-  b.style.left=(5+Math.random()*85)+'vw'; b.style.top=(15+Math.random()*65)+'vh';
+  const b=document.createElement('button'); b.id='bonus'; b.type='button'; b.textContent='💰'; b.setAttribute('aria-label','Bonus! Apasă repede');
+  b.style.left=(5+Math.random()*80)+'vw'; b.style.top=(18+Math.random()*60)+'vh';
   b.onclick=()=>{
     S.bonuses++; b.remove(); sfx.cash();
     if(Math.random()<.5){
@@ -463,44 +745,67 @@ function fireEvent(force){
   if(ev.good) rain(10,['⭐','💶','🎉']);
   refresh();
 }
+$('evt').onclick=()=>$('evt').classList.remove('show');
 function scheduleEvent(){ setTimeout(()=>{ fireEvent(); scheduleEvent(); },35000+Math.random()*45000); }
+let fxKey='';
 function updFx(){
-  const p=[]; if(tm.click>0)p.push(`🇮🇹 Click x5 (${Math.ceil(tm.click)}s)`);
-  if(tm.cps>0)p.push(`📱 Venit x4 (${Math.ceil(tm.cps)}s)`);
-  if(tm.disc>0)p.push(`⭐ Prețuri -30% (${Math.ceil(tm.disc)}s)`);
-  if(tm.out>0)p.push(`🔌 Fără curent (${Math.ceil(tm.out)}s)`);
-  $('fx').textContent=p.join(' · ');
+  const p=[];
+  if(multTimer>0) p.push(['gold',`💸 Bonus x${mult} · ${Math.ceil(multTimer)}s`]);
+  if(tm.click>0) p.push(['',`🇮🇹 Click x5 · ${Math.ceil(tm.click)}s`]);
+  if(tm.cps>0) p.push(['',`📱 Venit x4 · ${Math.ceil(tm.cps)}s`]);
+  if(tm.disc>0) p.push(['',`⭐ Prețuri -30% · ${Math.ceil(tm.disc)}s`]);
+  if(tm.out>0) p.push(['bad',`🔌 Fără curent · ${Math.ceil(tm.out)}s`]);
+  const k=JSON.stringify(p); if(k===fxKey) return; fxKey=k;
+  $('fx').innerHTML=p.map(([c,t])=>`<span class="chip ${c}">${t}</span>`).join('');
 }
 function tick(now){
   const dt=Math.min(1,(now-last)/1000); last=now;
   const g=(perSec()+perClick()*0.5*lvl('auto'))*dt; S.money+=g; S.total+=g;
   hype=Math.max(0,hype-dt*18*(1-0.12*lvl('hype')));
   for(const k in tm) if(tm[k]>0) tm[k]=Math.max(0,tm[k]-dt);
+  if(multTimer>0){ multTimer-=dt; if(multTimer<=0){ mult=1; toast('Bonusul s-a terminat.'); } }
   updFx();
+  document.documentElement.style.setProperty('--h',(hype/100).toFixed(2));
   $('hypebar').style.width=hype+'%';
-  $('hypelbl').textContent = multTimer>0 ? `🔥 BONUS x${mult} — ${Math.ceil(multTimer)}s`
-    : hype>70?'🔥🔥 HYPE MAXIM! 🔥🔥' : hype>30?'🔥 Se încinge atmosfera!' : 'Dă click rapid ca să faci HYPE!';
-  if(multTimer>0){ multTimer-=dt; if(multTimer<=0){mult=1;toast('Bonusul s-a terminat.');} }
+  $('hypebar').parentNode.setAttribute('aria-valuenow',Math.round(hype));
+  set($('hypelbl'), hype>70?'🔥 HYPE MAXIM! Click-uri +'+Math.round(hype)+'%' : hype>30?'Se încinge atmosfera! +'+Math.round(hype)+'%' : 'Dă click rapid!');
   refresh();
   requestAnimationFrame(tick);
 }
 function save(){ S.last=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 setInterval(save,5000);
+addEventListener('beforeunload',save);
 function buyP(p){
   const c=pcost(p);
   if(lvl(p.id)>=p.max || S.disc-S.spent<c){ sfx.no(); return; }
   S.spent+=c; S.pu[p.id]=lvl(p.id)+1; sfx.buy(); toast(`${p.ic} ${p.name} — nivel ${lvl(p.id)}`); refresh(); save();
 }
-$('prestBtn').onclick=()=>{
+$('prestBtn').onclick=async()=>{
   const g=discGain(); if(g<1) return;
-  if(!confirm(`Lansezi un album nou?\nPrimești +${g} disc(uri) de platină (+${g*10}% permanent).\nBanii și cumpărăturile se resetează; realizările rămân.`)) return;
+  const ok=await ask('💿 Lansezi un album nou?',
+    `<p>Primești <b>+${g} disc${g>1?'uri':''} de platină</b>, adică <b>+${g*10}%</b> permanent la tot venitul.</p>
+     <p class="muted">Banii și cumpărăturile din magazin se resetează. Discurile, upgrade-urile permanente și realizările rămân.</p>`,'Lansează albumul');
+  if(!ok) return;
   S.disc+=g; S.resets++; S.base=S.total; S.money=startMoney(); S.own={};
   hype=0; mult=1; multTimer=0;
   sfx.prestige(); rain(40,['💿','⭐','💶','🏆']); toast(`💿 Album lansat! Ai acum ${S.disc} discuri de platină (x${discMult().toFixed(1)})`);
   save(); refresh();
 };
-$('reset').onclick=()=>{ if(confirm('Sigur ștergi tot progresul?')){try{localStorage.removeItem(KEY)}catch(e){} location.reload();} };
-setInterval(()=>{ $('fan').textContent=fans[Math.random()*fans.length|0]; },9000);
+// setări + statistici
+$('settingsBtn').onclick=()=>{
+  const st=[['Lei câștigați în total',fmt(S.total)],['Lei câștigați în runda asta',fmt(Math.max(0,S.total-S.base))],['Click-uri',S.clicks.toLocaleString('ro-RO')],
+    ['Bonusuri 💰 prinse',S.bonuses],['Întâmplări la petrecere',S.events],['Albume lansate',S.resets],['Discuri de platină',S.disc],
+    ['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
+  $('statsList').innerHTML=st.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('settings').showModal();
+};
+$('reset').onclick=async()=>{
+  const ok=await ask('Ștergi tot progresul?','<p>Banii, discurile, upgrade-urile și realizările dispar definitiv. Nu se poate anula.</p>','Da, șterge tot',true);
+  if(!ok) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  removeEventListener('beforeunload',save); location.reload();
+};
+setInterval(newFan,9000);
 
 // venit offline (din magazinul de prestigiu)
 if(S.last && lvl('offline')>0){
