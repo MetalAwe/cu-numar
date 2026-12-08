@@ -135,13 +135,17 @@
   .item .meta{color:var(--cyan)}
   .item .meta:empty{display:none}
   .item .price{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;text-align:right}
-  .item .c{font-weight:900;color:var(--gold);font-size:.9rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .item .own{font-family:"Trebuchet MS",sans-serif;font-size:1.35rem;font-weight:900;color:rgba(255,255,255,.85);line-height:1}
+  .item .c{font-weight:900;color:var(--gold);font-size:1.02rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .item .own{font-size:.74rem;font-weight:700;color:var(--muted);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
   .item .own:empty{display:none}
   .item .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
   .item .prog i{display:block;height:100%;width:0;background:rgba(255,213,74,.55)}
-  .item.ok{border-color:rgba(255,213,74,.55);background:rgba(255,213,74,.08)}
-  .item.ok:hover{background:rgba(255,213,74,.16)}
+  .item.ok{border-color:rgba(255,213,74,.3);background:rgba(255,213,74,.04)}
+  .item.ok:hover{background:rgba(255,213,74,.12)}
+  /* un singur rând „recomandat”: cel mai bun câștig pe leu dintre cele pe care ți le permiți */
+  .item.best{border-color:var(--gold);background:rgba(255,213,74,.12)}
+  .item .tag{display:none;padding:1px 8px;border-radius:999px;background:var(--gold);color:#2a0840;font-style:normal;font-size:.64rem;font-weight:900;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+  .item.best .tag{display:inline-block}
   .item.ok:active{transform:scale(.985)}
   .item.ok .prog i{background:var(--gold)}
   .item.off{cursor:default}
@@ -192,7 +196,7 @@
   @keyframes wob{to{transform:rotate(14deg) scale(1.15)}}
   #evt{position:fixed;top:-160px;left:50%;transform:translateX(-50%);z-index:40;width:max-content;max-width:min(92vw,520px);text-align:center;
     padding:12px 22px;border-radius:16px;font-weight:800;color:#2a0840;background:linear-gradient(90deg,#7dffb0,var(--gold));cursor:pointer;
-    border:3px solid #fff;box-shadow:0 10px 34px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.2,1.4,.4,1)}
+    border:3px solid #fff;box-shadow:0 10px 34px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.16,1,.3,1)}
   #evt.bad{background:linear-gradient(90deg,#ff7a85,#ffae4a)}
   #evt.show{top:70px}
   #evt .em{font-size:2rem;display:block}
@@ -241,6 +245,12 @@
   .revohead small{color:var(--muted);font-size:.78rem}
   .revo ul{margin:10px 0 0;padding-left:18px;font-size:.85rem;line-height:1.55;color:rgba(255,255,255,.88)}
   .revo .primary{background:linear-gradient(90deg,#a10f2b,#c2410c);color:#fff}
+  .revo.locked{background:rgba(255,255,255,.04);border-color:var(--line)}
+  .revo.locked .revoic{filter:grayscale(1);opacity:.6}
+  .revo.locked .primary{display:none}
+  .revorules{margin-top:8px}
+  .revorules summary{cursor:pointer;color:var(--cyan);font-size:.82rem;font-weight:800;width:max-content;padding:2px 0}
+  .revorules ul{margin-top:6px}
 
   /* ---------- Telefon ---------- */
   @media (max-width:820px){
@@ -258,25 +268,46 @@
     .tabs{position:sticky;top:59px;z-index:5;background:#1d0636;border-radius:var(--radius) var(--radius) 0 0}
   }
   @media (min-width:821px) and (max-height:700px){ .stagecard{position:static} }
+  /* bara de jos: microfonul rămâne la îndemâna degetului mare când scena iese din ecran */
+  #dock{display:none}
+  @media (max-width:820px){
+    body.dock #dock{display:flex}
+    body.dock #toasts{bottom:92px}
+    footer{padding-bottom:96px}
+  }
+  #dock{position:fixed;left:10px;right:10px;bottom:10px;z-index:25;align-items:center;gap:12px;min-height:64px;padding:8px 16px 8px 10px;
+    border-radius:18px;border:1px solid rgba(255,213,74,.5);background:rgba(29,6,54,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 28px rgba(0,0,0,.55);cursor:pointer;touch-action:manipulation;text-align:left}
+  #dock .dk-ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,var(--pink),var(--gold2))}
+  #dock .dk-t{flex:1;min-width:0;font-weight:900;font-size:1.15rem;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #dock .dk-t small{font-size:.7em;color:#ffe9a8}
+  #dock .dk-c{font-weight:800;font-size:.85rem;color:#fff;white-space:nowrap}
+  #dock:active{transform:scale(.98)}
+  /* la prima deschidere microfonul „respiră”, ca să fie clar ce se apasă */
+  #mic.nudge{animation:nudge 1.6s cubic-bezier(.16,1,.3,1) infinite}
+  @keyframes nudge{0%,100%{transform:none}50%{transform:scale(1.07)}}
+  .skip{position:absolute;left:-999px;top:8px;z-index:60;padding:8px 14px;border-radius:10px;background:var(--gold);color:#2a0840;font-weight:900;text-decoration:none}
+  .skip:focus{left:12px}
+  .tab svg{flex:none}
   @media (max-width:420px){
-    .logo-text{display:none}
+    .lt2{display:none}
     .tabs{gap:2px;padding:8px 6px 0}
     .tab{font-size:.8rem;padding:10px 2px;gap:4px;min-width:0}
     .item{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:9px 10px 11px 8px;min-height:64px}
     .item .ic{width:40px;height:40px;font-size:23px;border-radius:10px}
     .item .nm{white-space:normal}
   }
-  @media (hover:none){ .hint{display:none} }
   @media (prefers-reduced-motion:reduce){
-    body::before,.spot::after,.discic,#bonus,.logo-mic,.logo-text,.brand::before,.brand::after{animation:none}
+    body::before,.spot::after,.discic,#bonus,.logo-mic,.logo-text,.brand::before,.brand::after,#mic.nudge{animation:none}
     .fall{display:none}
     *{transition-duration:.01ms!important}
   }
 </style>
 </head>
 <body>
+<a class="skip" id="skip" href="#tab-shop">Sari la magazin</a>
 <header class="topbar">
-  <div class="brand" id="logo" title="Click pe logo!"><span class="logo-mic">🎤</span><span class="logo-text">MANELE TYCOON</span></div>
+  <div class="brand" id="logo" title="Click pe logo!"><span class="logo-mic">🎤</span><span class="logo-text">MANELE<span class="lt2"> TYCOON</span></span></div>
   <div class="mini" id="mini" aria-hidden="true">0 lei</div>
   <div class="tools">
     <button class="icon" id="mute" type="button" aria-label="Efecte sonore" title="Efecte sonore">🔊</button>
@@ -305,9 +336,9 @@
 
   <section class="card panel" aria-label="Magazin">
     <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" type="button" data-tab="shop" aria-selected="true">🛒 Magazin <span class="badge" id="bShop"></span></button>
-      <button class="tab" role="tab" type="button" data-tab="prest" aria-selected="false">💿 Prestigiu <span class="badge" id="bPrest"></span></button>
-      <button class="tab" role="tab" type="button" data-tab="ach" aria-selected="false">🏆 Realizări <span class="badge" id="bAch"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="shop" aria-selected="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>Magazin <span class="badge" id="bShop"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="prest" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>Prestigiu <span class="badge" id="bPrest"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="ach" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1.5A3.5 3.5 0 0 0 7.5 11M16 6h4v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 13v4M10 17h4M8.5 20h7"/></svg>Realizări <span class="badge" id="bAch"></span></button>
     </nav>
 
     <div class="pane" id="tab-shop" role="tabpanel">
@@ -335,12 +366,13 @@
       </div>
       <div class="revo" id="revo">
         <div class="revohead"><span class="revoic">🍖</span><div><b>Revoluția Salamului</b><small>Upgrade special, o singură dată · schimbă felul în care se joacă</small></div></div>
+        <details class="revorules" id="revoRules"><summary>Cum funcționează?</summary>
         <ul>
           <li>Nu mai dai click la nimereală: <b>cânți pe ritm</b>. Inelul de salam din jurul microfonului pulsează pe beat.</li>
           <li>Click-urile valorează <b>x3</b>. Loviturile <b>PERFECTE</b> pe beat cresc un combo de până la <b>x5</b>.</li>
           <li>Pe lângă ritm (sau de două ori pe același beat) primești doar jumătate și pierzi combo-ul.</li>
           <li>Venitul pasiv crește cu <b>+50%</b>, permanent.</li>
-        </ul>
+        </ul></details>
         <button class="primary" id="revoBtn" type="button">Pornește revoluția · 8 💿</button>
         <small class="note" id="revoNote"></small>
       </div>
@@ -356,6 +388,7 @@
 </main>
 <footer>Joc umoristic, făcut cu drag pentru cultura manelelor. Progresul se salvează automat.<span class="flag" role="img" aria-label="România"></span></footer>
 
+<button id="dock" type="button" aria-label="Cântă (microfon)"><span class="dk-ic" aria-hidden="true">🎤</span><span class="dk-t"><b id="dkMoney">0</b> <small>lei</small></span><span class="dk-c">+<b id="dkCpc">1</b> /click</span></button>
 <div id="evt" role="status" aria-live="assertive" title="Click ca să închizi"></div>
 <div id="toasts" aria-live="polite"></div>
 
@@ -543,10 +576,12 @@ const qtyFor=it=>buyQty==='max'?Math.max(1,maxAfford(it)):buyQty;
 
 // ---------- UI ----------
 const R={};
+let bestPick=null;
+const touchUI=matchMedia('(hover:none)').matches;
 function row(cls,ic,name,desc){
   const d=document.createElement('button'); d.type='button'; d.className='item '+cls;
   d.innerHTML=`<span class="ic"></span><span class="info"><b class="nm"></b><small class="ds"></small><small class="meta"></small></span>
-    <span class="price"><span class="own"></span><span class="c"></span></span><span class="prog"><i></i></span>`;
+    <span class="price"><i class="tag">Recomandat</i><span class="c"></span><span class="own"></span></span><span class="prog"><i></i></span>`;
   const r={d,ic:d.querySelector('.ic'),nm:d.querySelector('.nm'),ds:d.querySelector('.ds'),meta:d.querySelector('.meta'),
     own:d.querySelector('.own'),c:d.querySelector('.c'),prog:d.querySelector('.prog i')};
   set(r.ic,ic); set(r.nm,name); set(r.ds,desc); return r;
@@ -564,25 +599,34 @@ function refresh(){
 
   // magazin: arată ce ai/îți permiți + următorul; al doilea e „mister”, restul ascunse
   let reach=1; items.forEach((it,i)=>{ if((S.own[it.id]||0)>0||S.money>=cost(it)) reach=Math.max(reach,i+1); });
-  let afford=0;
+  let afford=0, bestIt=null, bestEff=0;
   items.forEach((it,i)=>{
     const r=R[it.id], own=S.own[it.id]||0, mys=i===reach;
     r.d.hidden=i>reach;
+    r.d.classList.remove('best');
     if(r.d.hidden) return;
     r.d.classList.toggle('mystery',mys);
     set(r.ic,mys?'❓':it.ic); set(r.nm,mys?'???':it.name); set(r.ds,mys?'Strânge mai mulți bani ca să afli ce urmează…':it.desc);
     const n=qtyFor(it), c=costN(it,n), ok=S.money>=c;
     r.d.classList.toggle('ok',ok); r.d.classList.toggle('off',!ok);
-    if(ok&&!mys) afford++;
+    if(ok&&!mys){ afford++;
+      // câștig pe leu: generatoarele contează la venitul pasiv, upgrade-urile de click la ~3 click-uri/sec
+      const eff=(it.type==='cps'?it.val*cM:it.val*kM*3)/cost(it); if(eff>bestEff){ bestEff=eff; bestIt=it; } }
     set(r.c,(n>1?'x'+n+' · ':'')+fmt(c)+' lei');
-    set(r.own,own?String(own):'');
+    set(r.own,own?'ai '+own:'');
     set(r.meta,!own?'':it.type==='cps'
       ? `produce ${fmt(it.val*own*cM)}/sec${cps>0?' · '+Math.round(it.val*own*cM/cps*100)+'%':''}`
       : `+${fmt(it.val*own*kM)} la fiecare click`);
     r.prog.style.width=Math.min(100,S.money/c*100)+'%';
     r.d.setAttribute('aria-label',mys?'Upgrade necunoscut':`${it.name}, ${it.desc}, ${fmt(c)} lei, ai ${own}`);
   });
+  // un rând recomandat doar când ai de ales (cel puțin două la îndemână)
+  bestPick=afford>=2?bestIt:null;
+  if(bestPick){ const r=R[bestPick.id]; r.d.classList.add('best');
+    r.d.setAttribute('aria-label',r.d.getAttribute('aria-label')+', recomandat'); }
   set($('bShop'),afford?String(afford):'');
+  set($('dkMoney'),fmt(S.money)); set($('dkCpc'),fmt(cpc));
+  $('mic').classList.toggle('nudge',S.clicks===0);
 
   // prestigiu
   const pg=discGain(), avail=S.disc-S.spent, run=Math.max(0,S.total-S.base);
@@ -605,15 +649,18 @@ function refresh(){
   // Revoluția Salamului
   const revoOk=!S.salam&&avail>=REVO_COST;
   $('revo').classList.toggle('done',!!S.salam);
+  $('revo').classList.toggle('locked',!S.salam&&!revoOk);
+  if(revoOk&&!$('revoRules')._seen){ $('revoRules').open=true; $('revoRules')._seen=true; }   // se desface singur când devine posibil
   $('revoBtn').hidden=!!S.salam; $('revoBtn').disabled=!revoOk;
   set($('revoNote'),S.salam?'🍖 Revoluția e în desfășurare! Modul ritm se poate opri din ⚙️ Setări.'
-    :revoOk?'Gata de pornire. Sfat: cu muzica pornită prinzi ritmul mai ușor.':`Ai nevoie de ${REVO_COST} 💿 de cheltuit (ai ${avail}).`);
+    :revoOk?'Gata de pornire. Sfat: cu muzica pornită prinzi ritmul mai ușor.':`Se deblochează la ${REVO_COST} 💿 de cheltuit (ai ${avail}).`);
   $('rowRhythm').hidden=!S.salam; set($('setRhythm'),S.rhythm?'Pornit':'Oprit');
   document.body.classList.toggle('rhythm',rhythmOn());
   $('combo').hidden=!rhythmOn();
   if(rhythmOn()){ const h=`🍖 Combo <b>${combo}</b> · x${(1+Math.min(combo,40)*.1).toFixed(1)}${combo>=40?' MAX':''}`;
     if($('combo')._h!==h){ $('combo').innerHTML=h; $('combo')._h=h; } }
-  set($('hint'),rhythmOn()?'Cântă pe ritm: dă click (sau Space) când pulsează inelul.':'Apasă Space ca să cânți');
+  set($('hint'),touchUI?(rhythmOn()?'Cântă pe ritm: atinge microfonul când pulsează inelul.':'Atinge microfonul ca să cânți')
+    :rhythmOn()?'Cântă pe ritm: dă click (sau Space) când pulsează inelul.':'Apasă Space ca să cânți · B cumpără recomandarea');
   set($('bPrest'),pg>=1?'+'+pg:pAfford?String(pAfford):'');
 
   // rang
@@ -828,9 +875,15 @@ $('mic').addEventListener('click',e=>{
 });
 // Space = cântă oriunde (fără auto-repeat la ținut apăsat), mai puțin în dialoguri
 addEventListener('keydown',e=>{
-  if(e.code!=='Space'||document.querySelector('dialog[open]')) return;
+  if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.code==='KeyB'){ if(!e.repeat&&bestPick&&curTab==='shop') buy(bestPick,qtyFor(bestPick)); return; }   // B = cumpără rândul recomandat
+  if(e.code!=='Space') return;
   e.preventDefault(); if(!e.repeat) $('mic').click();
 });
+// bara de jos pe telefon: apare când microfonul iese din ecran și cântă la fel ca microfonul
+$('dock').onclick=()=>{ $('mic').click(); };
+if('IntersectionObserver' in window) new IntersectionObserver(([en])=>document.body.classList.toggle('dock',!en.isIntersecting)).observe($('mic'));
+$('skip').onclick=e=>{ e.preventDefault(); document.querySelector('.tab[aria-selected="true"]').focus(); };
 function newFan(){ const f=$('fan'); f.style.opacity=0; setTimeout(()=>{ f.textContent=fans[Math.random()*fans.length|0]; f.style.opacity=1; },300); }
 
 function spawnBonus(){
