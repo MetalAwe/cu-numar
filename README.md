@@ -37,9 +37,17 @@ Or run it locally: open `index.html` in any modern browser (or serve the folder 
 - An 8-bit manele soundtrack of **8 original tracks**, each with its own tempo, mode (hijaz, harmonic minor) and darbuka rhythm (ciftetelli, maqsum, baladi, malfuf, horă). Tracks rotate automatically and can be skipped in the settings. Hype speeds the music up.
 
 ### Progress
-- 68 achievements, ranks, and stats in the settings.
+- 77 achievements, ranks, and stats in the settings.
 - Automatic saving to `localStorage`.
 - **CSV save file**: export your progress and import it on another device or browser.
+
+## Demo mode 🛠️
+
+For presentations, open **https://metalawe.github.io/cu-numar/?demo** (or Settings → Mod demo → Pornește).
+
+- Uses a **separate save**: your real progress is never touched, and it is back when you leave demo mode.
+- A collapsible panel in the bottom-left corner lets you add lei and platinum discs, unlock all the minigames, rank Barosan up or put him to sleep, trigger golden shawarma and good or bad events, max out hype, skip an hour of income, change the music track and unlock every achievement.
+- The panel can also reset the demo save or leave demo mode.
 
 ## Tech
 
