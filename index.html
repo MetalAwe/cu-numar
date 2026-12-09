@@ -276,6 +276,8 @@
   .revohead small{color:var(--muted);font-size:.78rem}
   .revo ul{margin:10px 0 0;padding-left:18px;font-size:.85rem;line-height:1.55;color:rgba(255,255,255,.88)}
   .revo .primary{background:linear-gradient(90deg,#a10f2b,#c2410c);color:#fff}
+  .revo.pacac{background:linear-gradient(135deg,rgba(255,213,74,.16),rgba(255,46,147,.12));border-color:rgba(255,213,74,.55)}
+  .revo.pacac .primary{background:linear-gradient(90deg,var(--pink),var(--gold2));color:#2a0840}
   .revo.locked{background:rgba(255,255,255,.04);border-color:var(--line)}
   .revo.locked .revoic{filter:grayscale(1);opacity:.6}
   .revo.locked .primary{display:none}
@@ -448,6 +450,18 @@
         </ul></details>
         <button class="primary" id="revoBtn" type="button">Pornește revoluția · 8 💿</button>
         <small class="note" id="revoNote"></small>
+      </div>
+      <div class="revo pacac" id="pacaCard">
+        <div class="revohead"><span class="revoic">🎰</span><div><b>Păcănele de la colț</b><small>Upgrade special, o singură dată · risc mare, câștig mare</small></div></div>
+        <details class="revorules"><summary>Cum funcționează?</summary>
+        <ul>
+          <li>Apare un <b>aparat sub microfon</b>: mizezi 10%, 25%, 50% sau <b>TOT</b> din lei.</li>
+          <li>Trei la fel plătesc de <b>x3 până la x150</b>, două la fel dau <b>x1,5</b>. Altfel, pa banii.</li>
+          <li>Pe termen lung pierzi puțin (revenire ~91%), dar poți câștiga sau pierde enorm dintr-o învârtire.</li>
+          <li>Câștigurile nu se numără la rang și la discuri de platină.</li>
+        </ul></details>
+        <button class="primary" id="pacaBuy" type="button">Deschide păcănelele · 5 💿</button>
+        <small class="note" id="pacaNote"></small>
       </div>
       <h3>Upgrade-uri permanente <small id="pavail"></small></h3>
       <div class="list" id="pshop"></div>
@@ -686,7 +700,7 @@ const ups=items.flatMap(it=>UP_AT.map((at,t)=>{ const x=(UP_TXT[it.id]||[])[t]||
 
 // ---------- Stare ----------
 const KEY='manele_tycoon_v1';
-const mkS=()=>({money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,up:{},kTaps:0,kSleep:0,kShaw:0,spins:0,jackpots:0,allinLost:0,slotBest:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0});
+const mkS=()=>({money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,up:{},kTaps:0,kSleep:0,kShaw:0,paca:0,spins:0,jackpots:0,allinLost:0,slotBest:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0});
 let S = mkS();
 try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
 let hype=0, multTimer=0, mult=1, last=performance.now();
@@ -694,7 +708,8 @@ let tm={click:0,cps:0,disc:0,out:0,weak:0}; // timere pentru evenimente (secunde
 let buyQty=1, newAch=0, rankI=-1;
 // Revoluția Salamului: modul ritm
 let combo=0, lastBeatId=null, lastHit=0, beatPh=0, beatN=0, mBeats=[], lastPulseB=0;
-const REVO_COST=8;
+const REVO_COST=8, PACA_COST=5;
+const pacaOn=()=>!!S.paca||(S.spins||0)>0;   // cine a jucat deja păcănele le păstrează
 function rhythmOn(){ return !!(S.salam&&S.rhythm); }
 
 const $=id=>document.getElementById(id);
@@ -847,6 +862,12 @@ function refresh(){
   });
   // Revoluția Salamului
   const revoOk=!S.salam&&avail>=REVO_COST;
+  if((S.spins||0)>0&&!S.paca) S.paca=1;
+  const pacaOk=!S.paca&&avail>=PACA_COST;
+  $('pacaCard').classList.toggle('done',!!S.paca); $('pacaCard').classList.toggle('locked',!S.paca&&!pacaOk);
+  $('pacaBuy').hidden=!!S.paca; $('pacaBuy').disabled=!pacaOk;
+  set($('pacaNote'),S.paca?'🎰 Păcănelele sunt deschise: le găsești sub microfon.':pacaOk?'Gata de deschis. Joacă doar cu bani pe care îți permiți să-i pierzi!':`Se deblochează la ${PACA_COST} 💿 de cheltuit (ai ${avail}).`);
+  $('paca').hidden=!pacaOn();
   $('revo').classList.toggle('done',!!S.salam);
   $('revo').classList.toggle('locked',!S.salam&&!revoOk);
   if(revoOk&&!$('revoRules')._seen){ $('revoRules').open=true; $('revoRules')._seen=true; }   // se desface singur când devine posibil
@@ -1215,6 +1236,15 @@ $('prestBtn').onclick=async()=>{
 // click pe logo: reflexia trece din nou, mai repede
 $('logo').onclick=()=>{ const l=$('logo'); l.classList.remove('flash'); void l.offsetWidth; l.classList.add('flash');
   tone(1568,.1,'sine',.07); tone(2093,.18,'sine',.07,1,.08); setTimeout(()=>l.classList.remove('flash'),1000); };
+$('pacaBuy').onclick=async()=>{
+  if(S.paca||S.disc-S.spent<PACA_COST){ sfx.no(); return; }
+  const ok=await ask('🎰 Deschizi păcănelele?',
+    `<p>Apare un aparat sub microfon: <b>mizezi lei și poți câștiga (sau pierde) enorm</b>.</p>
+     <p class="muted">Costă ${PACA_COST} 💿. Câștigurile de la păcănele nu se numără la rang și la discuri de platină.</p>`,'Deschide păcănelele');
+  if(!ok) return;
+  S.spent+=PACA_COST; S.paca=1; sfx.prestige(); rain(25,['🎰','💶','⭐','🍒']); toast('🎰 Păcănelele au apărut sub microfon!');
+  emote('🤩',3000); say('Eu mă ocup de paza, tu de noroc!'); save(); refresh();
+};
 $('revoBtn').onclick=async()=>{
   if(S.salam||S.disc-S.spent<REVO_COST){ sfx.no(); return; }
   const ok=await ask('🍖 Pornești Revoluția Salamului?',
