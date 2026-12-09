@@ -329,6 +329,10 @@
   .paca[open]{padding-bottom:14px}
   .paca[open]>:not(summary){margin-left:14px;margin-right:14px}
   .paca .reels{margin-top:8px}
+  .racecv{display:block;width:100%;height:270px;margin-top:6px;border-radius:12px;background:#17121f;border:1px solid rgba(255,255,255,.14);touch-action:manipulation;cursor:pointer}
+  .rctl{display:flex;gap:8px;margin-top:8px}
+  .rctl .btn{flex:1;font-size:1.15rem;padding:10px}
+  #raceLock{margin:0 14px 12px}
   .pmoney{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px;font-size:.9rem;color:var(--muted)}
   .pmoney b{font-size:1.25rem;color:var(--gold);font-variant-numeric:tabular-nums}
   .reels{display:flex;gap:10px;justify-content:center;margin:12px 0 8px;padding:14px;border-radius:18px;background:linear-gradient(180deg,#3a0f2e,#1a0430);border:1px solid rgba(255,213,74,.45)}
@@ -395,6 +399,20 @@
       <div class="pbet">Mizezi <b id="pBetAmt">0</b> lei</div>
       <button class="primary" id="pSpin" type="button">Învârte!</button>
       <details class="ptable"><summary>Tabela de câștiguri</summary><ul id="pTable"></ul><p class="note">Două simboluri la fel (oriunde) dau x1,5 din miză. Câștigurile de aici nu se numără la rang și la discuri de platină, doar îți umflă (sau îți golesc) portofelul.</p></details>
+    </details>
+    <details class="paca race" id="race" hidden>
+      <summary>🏁 Cursa cu BMW-ul <small id="raceSum">ocolește taxiurile, strânge plicurile</small></summary>
+      <p class="note" id="raceLock">🔒 Cumpără un „BMW cu boxe în portbagaj” din magazin ca să deblochezi cursele.</p>
+      <div id="raceBody">
+        <div class="pmoney"><span>Banii tăi</span><b id="rMoney">0</b></div>
+        <canvas class="racecv" id="raceCv" aria-label="Pista de curse: săgeți stânga/dreapta sau atinge jumătatea stângă/dreaptă"></canvas>
+        <div class="rctl"><button class="btn" type="button" id="rLeft" aria-label="Bandă la stânga">◀</button><button class="btn" type="button" id="rRight" aria-label="Bandă la dreapta">▶</button></div>
+        <div class="pmsg" id="rMsg">Rezistă 30 de secunde: x1,8 din miză. Fiecare 💰 adună încă 5% din miză, chiar dacă bușești mașina.</div>
+        <div class="pbets"><span>Miza:</span><div class="seg" id="rBets"><button type="button" data-p="0.1" class="on">10%</button><button type="button" data-p="0.25">25%</button><button type="button" data-p="0.5">50%</button><button type="button" data-p="1">TOT 🔥</button></div></div>
+        <div class="pbet">Mizezi <b id="rBetAmt">0</b> lei</div>
+        <button class="primary" id="rStart" type="button">Pornește cursa!</button>
+        <p class="note">Taste: ← → sau A / D. Pe telefon: atinge stânga sau dreapta pistei. Câștigurile nu se numără la rang și la discuri de platină.</p>
+      </div>
     </details>
     <div class="combo" id="combo" aria-live="off" hidden></div>
     <div class="hypehead"><span>🔥 HYPE</span><span id="hypelbl">Dă click rapid!</span></div>
@@ -639,6 +657,7 @@ const achs = [
   {ic:'💬', n:'Ai stat de vorbă cu Barosan (10 ori)', c:s=>(s.kTaps||0)>=10},
   {ic:'🗣️', n:'Prieten la cataramă cu Barosan (50 de ori)', c:s=>(s.kTaps||0)>=50},
   {ic:'😴', n:'L-ai lăsat pe Barosan să doarmă', c:s=>(s.kSleep||0)>=1},
+  {ic:'⏰', n:'Ai trezit Barosan de 10 ori', c:s=>(s.kWakes||0)>=10},
   {ic:'🤤', n:'Barosan a văzut 5 shaorme de aur', c:s=>(s.kShaw||0)>=5},
   // Păcănele
   {ic:'🎰', n:'Prima învârtire la păcănele', c:s=>(s.spins||0)>=1},
@@ -646,6 +665,12 @@ const achs = [
   {ic:'🎤', n:'Jackpot: trei microfoane la păcănele', c:s=>(s.jackpots||0)>=1},
   {ic:'💸', n:'Ai pierdut TOT la păcănele (all-in)', c:s=>(s.allinLost||0)>=1},
   {ic:'🤑', n:'Un milion câștigat dintr-o singură învârtire', c:s=>(s.slotBest||0)>=1e6},
+  // Cursa cu BMW-ul
+  {ic:'🏁', n:'Prima cursă cu BMW-ul', c:s=>(s.races||0)>=1},
+  {ic:'🏆', n:'Ai terminat o cursă fără să bușești', c:s=>(s.raceWins||0)>=1},
+  {ic:'💥', n:'Ai bușit BMW-ul', c:s=>(s.raceCrash||0)>=1},
+  {ic:'💰', n:'10 plicuri strânse într-o singură cursă', c:s=>(s.raceBestCoins||0)>=10},
+  {ic:'🚗', n:'25 de curse cu BMW-ul', c:s=>(s.races||0)>=25},
 ];
 
 // ---------- Îmbunătățiri pentru elementele din magazin ----------
@@ -700,7 +725,7 @@ const ups=items.flatMap(it=>UP_AT.map((at,t)=>{ const x=(UP_TXT[it.id]||[])[t]||
 
 // ---------- Stare ----------
 const KEY='manele_tycoon_v1';
-const mkS=()=>({money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,up:{},kTaps:0,kSleep:0,kShaw:0,paca:0,spins:0,jackpots:0,allinLost:0,slotBest:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0});
+const mkS=()=>({money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,up:{},kTaps:0,kSleep:0,kShaw:0,kWakes:0,paca:0,bmwRace:0,races:0,raceWins:0,raceCrash:0,raceBestCoins:0,spins:0,jackpots:0,allinLost:0,slotBest:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0});
 let S = mkS();
 try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
 let hype=0, multTimer=0, mult=1, last=performance.now();
@@ -758,25 +783,26 @@ const KS=[
 let kStage=-1, kAsleep=false, lastAct=Date.now();
 const K_BONUS=.05;   // +5% la tot venitul pentru fiecare treaptă a lui Barosan
 const kStageOf=t=>{ let s=0; KS.forEach((x,i)=>{ if(t>=x[0]) s=i; }); return s; };
-const kMul=()=>1+K_BONUS*kStageOf(S.total);
+const kMul=()=>1+(kAsleep?0:K_BONUS*kStageOf(S.total));   // când doarme, bonusul lui e pe pauză
 // fața de bază după treaptă: de la speriat la stăpân pe situație
 const KF=['😰','🙂','😏','🤑','😎','🧐','😌','😈'];
 const kMood=s=>kAsleep?'asleep':s<2?'nervous':s<6?'cool':'boss';
-function kFace(){ $('kav').textContent=kAsleep?'😴':KF[Math.max(0,kStage)]; $('kick').dataset.mood=kMood(Math.max(0,kStage)); }
+function kFace(){ const st=Math.max(0,kStage); $('kav').textContent=kAsleep?'😴':KF[st]; $('kick').dataset.mood=kMood(st);
+  const bn=kAsleep?'💤 bonus oprit':st?`+${Math.round(st*K_BONUS*100)}% venit`:'fără bonus încă'; set($('kbonus'),bn);
+  $('kick').setAttribute('aria-label',KS[st][1]+', '+(kAsleep?'doarme: atinge-l ca să-l trezești și să pornești bonusul':bn)); $('kick').title=KS[st][1]+' · '+bn; }
 // o reacție scurtă (față temporară), apoi revine la fața de treaptă
 function emote(face,ms=2600){ if(kAsleep) return; $('kav').textContent=face; clearTimeout(emote._t); emote._t=setTimeout(kFace,ms); }
 function say(txt,ms=3400){ const b=$('kbub'); b.textContent=txt; b.classList.add('on'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('on'),ms); }
 function kQuip(){ const q=KS[Math.max(0,kStage)][3]; say(q[Math.random()*q.length|0]); }
-function kWake(){ if(!kAsleep) return; kAsleep=false; kFace(); }
-function kTouch(){ lastAct=Date.now(); kWake(); }
+let kNapAt=Date.now()+(60+Math.random()*90)*1000;   // următoarea moțăială: peste 1–2,5 minute
+function kWake(){ if(!kAsleep) return; kAsleep=false; kNapAt=Date.now()+(60+Math.random()*90)*1000; kFace(); }
+function kTouch(){ lastAct=Date.now(); }   // click-ul pe microfon NU îl trezește; trebuie atins el
 function renderK(){
   const s=kStageOf(S.total);
   if(s===kStage) return;
   const up=kStage>=0&&s>kStage; kStage=s;
   $('kav').style.setProperty('--k',38+s*4);
   set($('kacc'),KS.slice(1,s+1).map(x=>x[2]).slice(-4).join(''));
-  const bn=s?`+${Math.round(s*K_BONUS*100)}% venit`:'fără bonus încă'; set($('kbonus'),bn);
-  $('kick').setAttribute('aria-label',KS[s][1]+', '+bn); $('kick').title=KS[s][1]+' · '+bn;
   kFace();
   if(up){ const k=$('kick'); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop');
     toast('🧔 '+KS[s][1]+' · +'+Math.round(s*K_BONUS*100)+'% venit'); say(KS[s][3][0],4200); emote('🤩',3600); sfx.ach(); }
@@ -868,6 +894,9 @@ function refresh(){
   $('pacaBuy').hidden=!!S.paca; $('pacaBuy').disabled=!pacaOk;
   set($('pacaNote'),S.paca?'🎰 Păcănelele sunt deschise: le găsești sub microfon.':pacaOk?'Gata de deschis. Joacă doar cu bani pe care îți permiți să-i pierzi!':`Se deblochează la ${PACA_COST} 💿 de cheltuit (ai ${avail}).`);
   $('paca').hidden=!pacaOn();
+  if((S.own.bmw||0)>0&&!S.bmwRace){ S.bmwRace=1; toast('🏁 Ai BMW! Cursele s-au deblocat sub microfon.'); }
+  $('race').hidden=!S.bmwRace&&S.total<1e5; $('raceBody').hidden=!S.bmwRace; $('raceLock').hidden=!!S.bmwRace;
+  if($('race').open&&S.bmwRace&&!RACE.run) rUpd();
   $('revo').classList.toggle('done',!!S.salam);
   $('revo').classList.toggle('locked',!S.salam&&!revoOk);
   if(revoOk&&!$('revoRules')._seen){ $('revoRules').open=true; $('revoRules')._seen=true; }   // se desface singur când devine posibil
@@ -1098,17 +1127,22 @@ $('mic').addEventListener('click',e=>{
 // Space = cântă oriunde (fără auto-repeat la ținut apăsat), mai puțin în dialoguri
 addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey) return;
-  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#paca')) return;   // în păcănele, Space apasă butonul focusat
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#paca,#race')) return;   // în păcănele, Space apasă butonul focusat
   if(e.code==='KeyB'){ if(!e.repeat&&bestPick&&curTab==='shop') buy(bestPick,qtyFor(bestPick)); return; }   // B = cumpără rândul recomandat
   if(e.code!=='Space') return;
   e.preventDefault(); if(!e.repeat) $('mic').click();
 });
 // bara de jos pe telefon: apare când microfonul iese din ecran și cântă la fel ca microfonul
 $('dock').onclick=()=>{ $('mic').click(); };
-$('kick').onclick=()=>{ const was=kAsleep; kTouch(); S.kTaps=(S.kTaps||0)+1; if(was){ say('Mm? Cine… ah, tu ești. Hai la treabă!'); emote('😅',2200); } else { kQuip(); emote('😄',1800); } save(); refresh(); };
+$('kick').onclick=()=>{ const was=kAsleep; kTouch(); kWake(); S.kTaps=(S.kTaps||0)+1;
+  if(was){ S.kWakes=(S.kWakes||0)+1; say(kStage>0?`M-am trezit! Bonusul de +${Math.round(kStage*K_BONUS*100)}% e iar pornit.`:'Mm? Cine… ah, tu ești. Hai la treabă!'); emote('😅',2200); sfx.good(); }
+  else { kQuip(); emote('😄',1800); } save(); refresh(); };
 setInterval(()=>{ if(!document.hidden&&!kAsleep&&!document.querySelector('dialog[open]')&&Math.random()<.6) kQuip(); },30000);
 // dacă nu mai dai click câteva zeci de secunde, Barosan moțăie
-setInterval(()=>{ if(!document.hidden&&!kAsleep&&Date.now()-lastAct>30000){ kAsleep=true; S.kSleep=(S.kSleep||0)+1; kFace(); say('Zzz… trezește-mă cu un click.',4000); refresh(); } },4000);
+// din când în când Barosan moțăie; până nu-l atingi, nu primești bonusul lui
+setInterval(()=>{ if(document.hidden||kAsleep||Date.now()<kNapAt) return;
+  kAsleep=true; S.kSleep=(S.kSleep||0)+1; kFace(); sfx.miss();
+  say(kStage>0?`Zzz… Atinge-mă ca să-ți dau iar +${Math.round(kStage*K_BONUS*100)}%.`:'Zzz… atinge-mă să mă trezești.',6000); refresh(); },2000);
 if('IntersectionObserver' in window) new IntersectionObserver(([en])=>document.body.classList.toggle('dock',!en.isIntersecting)).observe($('mic'));
 $('skip').onclick=e=>{ e.preventDefault(); document.querySelector('.tab[aria-selected="true"]').focus(); };
 function newFan(){ const f=$('fan'); f.style.opacity=0; setTimeout(()=>{ f.textContent=fans[Math.random()*fans.length|0]; f.style.opacity=1; },300); }
@@ -1265,7 +1299,7 @@ $('setRhythm').onclick=()=>{ S.rhythm=S.rhythm?0:1; combo=0; refresh(); save(); 
 $('settingsBtn').onclick=()=>{
   const st=[['Lei câștigați în total',fmt(S.total)],['Lei câștigați în runda asta',fmt(Math.max(0,S.total-S.base))],['Click-uri',S.clicks.toLocaleString('ro-RO')],
     ['Shaorme de aur 🌯 prinse',S.bonuses],['Întâmplări la petrecere',S.events],['Albume lansate',S.resets],['Discuri de platină',S.disc],
-    ['Barosan: bonus la venit','+'+Math.round(kStageOf(S.total)*K_BONUS*100)+'%'],['Discuții cu Barosan',S.kTaps||0],['Învârtiri la păcănele 🎰',S.spins||0],['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
+    ['Barosan: bonus la venit','+'+Math.round(kStageOf(S.total)*K_BONUS*100)+'%'+(kAsleep?' (doarme, oprit)':'')],['Barosan trezit',S.kWakes||0],['Discuții cu Barosan',S.kTaps||0],['Învârtiri la păcănele 🎰',S.spins||0],['Curse cu BMW-ul 🏁',(S.races||0)+' ('+(S.raceWins||0)+' terminate)'],['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
   if(S.salam) st.push(['Cel mai bun combo pe ritm 🍖',S.bestCombo||0]);
   $('statsList').innerHTML=st.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('settings').showModal();
@@ -1317,6 +1351,97 @@ function pDone(res,bet,allIn,reels){
     if(allIn||bet>=S.money*.5) say('Vai, banii noștri!'); }
   pBusy=false; save(); refresh(); pUpd();
 }
+// ---------- Cursa cu BMW-ul (minijoc pe 3 benzi) ----------
+// Rezisti 30 s: x1,8 din miză. Fiecare plic 💰 adaugă 5% din miză, chiar dacă bușești.
+const R_WIN_X=1.8, R_COIN_X=.05;
+const RACE={dur:30,run:false,lane:1,cx:0,t:0,speed:0,objs:[],spawn:0,coins:0,bet:0,allIn:false,last:0,off:0,msg:'Apasă „Pornește cursa!”'};
+const R_TRAFFIC=['🚕','🚌','🚚','🚜','🚓','🐄'];
+let rPct=.1, RC=null;
+const rBetOf=()=>rPct>=1?Math.floor(S.money):Math.max(1,Math.floor(S.money*rPct));
+const laneX=l=>RC.W*(l+.5)/3;
+function rSize(){ const c=$('raceCv'), r=c.getBoundingClientRect(), d=window.devicePixelRatio||1;
+  if(!r.width) return RC; c.width=Math.round(r.width*d); c.height=Math.round(r.height*d);
+  const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); RC={x,W:r.width,H:r.height}; return RC; }
+function rEmo(e,px,py,size,ang){ const x=RC.x; x.save(); x.translate(px,py); if(ang) x.rotate(ang);
+  x.font=`${size}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(e,0,0); x.restore(); }
+function rDraw(){
+  if(!RC) return; const {x,W,H}=RC;
+  x.fillStyle='#1a1522'; x.fillRect(0,0,W,H);
+  x.fillStyle='#ffd54a'; x.fillRect(6,0,3,H); x.fillRect(W-9,0,3,H);              // margini aurii
+  x.strokeStyle='rgba(255,255,255,.32)'; x.lineWidth=3; x.setLineDash([22,18]); x.lineDashOffset=-RACE.off;
+  for(let i=1;i<3;i++){ x.beginPath(); x.moveTo(W*i/3,0); x.lineTo(W*i/3,H); x.stroke(); }
+  x.setLineDash([]);
+  RACE.objs.forEach(o=>rEmo(o.e,laneX(o.lane),o.y,o.coin?26:34,o.coin||o.e==='🐄'?0:-Math.PI/2));
+  rEmo('🚗',RACE.cx||laneX(1),H-44,38,Math.PI/2);                                   // BMW-ul tău, cu botul în sus
+  // bara de timp + plicuri
+  x.fillStyle='rgba(255,255,255,.12)'; x.fillRect(14,10,W-28,6);
+  x.fillStyle='#ffd54a'; x.fillRect(14,10,(W-28)*Math.min(1,RACE.t/RACE.dur),6);
+  x.fillStyle='#fff'; x.font='800 14px system-ui,"Segoe UI",sans-serif'; x.textAlign='left'; x.textBaseline='top';
+  x.fillText(`💰 ${RACE.coins}`,16,22); x.textAlign='right'; x.fillText(`${Math.max(0,Math.ceil(RACE.dur-RACE.t))}s`,W-16,22);
+  if(!RACE.run){ x.fillStyle='rgba(10,2,20,.62)'; x.fillRect(0,0,W,H); x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
+    x.font='900 18px system-ui,"Segoe UI",sans-serif'; x.fillText(RACE.msg,W/2,H/2,W-30); }
+}
+function rSpawnRow(){
+  const ln=[0,1,2].sort(()=>Math.random()-.5), n=RACE.t>8&&Math.random()<.4?2:1;
+  for(let i=0;i<n;i++) RACE.objs.push({lane:ln[i],y:-30,e:R_TRAFFIC[Math.random()*R_TRAFFIC.length|0]});
+  if(Math.random()<.55) RACE.objs.push({lane:ln[2],y:-30,e:'💰',coin:true});   // banda 3 rămâne mereu liberă
+}
+function rLoop(ts){
+  if(!RACE.run) return;
+  if(!$('race').open||document.hidden){ RACE.last=0; requestAnimationFrame(rLoop); return; }   // pauză cât e închis
+  const dt=RACE.last?Math.min(.05,(ts-RACE.last)/1000):0; RACE.last=ts;
+  RACE.t+=dt; RACE.speed=240+RACE.t*9; RACE.off+=RACE.speed*dt;
+  RACE.cx+=(laneX(RACE.lane)-RACE.cx)*Math.min(1,dt*14);
+  RACE.spawn-=dt; if(RACE.spawn<=0){ rSpawnRow(); RACE.spawn=Math.max(.42,.95-RACE.t*.017); }
+  const carY=RC.H-44;
+  for(const o of RACE.objs){ o.y+=RACE.speed*dt;
+    if(!o.hit&&Math.abs(o.y-carY)<30&&Math.abs(laneX(o.lane)-RACE.cx)<RC.W/7){
+      if(o.coin){ o.hit=true; RACE.coins++; sfx.click(); } else { rEnd(false); return; } } }
+  RACE.objs=RACE.objs.filter(o=>!o.hit&&o.y<RC.H+40);
+  if(RACE.t>=RACE.dur){ rEnd(true); return; }
+  rDraw(); requestAnimationFrame(rLoop);
+}
+function rSteer(d){ if(RACE.run) RACE.lane=Math.max(0,Math.min(2,RACE.lane+d)); }
+function rUpd(){
+  set($('rMoney'),fmt(S.money)+' lei'); const bet=rBetOf(), ok=!RACE.run&&S.money>=1&&bet>=1&&bet<=S.money;
+  set($('rBetAmt'),fmt(Math.max(0,bet))); $('rStart').disabled=!ok;
+  [...$('rBets').children].forEach(b=>b.disabled=RACE.run);
+}
+function rStart(){
+  const bet=rBetOf(); if(RACE.run||bet<1||bet>S.money){ sfx.no(); return; }
+  if(!rSize()) return;
+  S.money-=bet; S.races=(S.races||0)+1;
+  Object.assign(RACE,{run:true,lane:1,cx:laneX(1),t:0,objs:[],spawn:.6,coins:0,bet,allIn:rPct>=1,last:0});
+  pMsgR(RACE.allIn?'Totul pe o cursă… 🔥 Nu buși mașina!':'Ține-te pe drum!'); sfx.buy(); rUpd(); refresh();
+  $('raceCv').focus({preventScroll:true}); requestAnimationFrame(rLoop);
+}
+function pMsgR(t,cls=''){ const m=$('rMsg'); m.textContent=t; m.className='pmsg '+cls; }
+function rEnd(win){
+  RACE.run=false;
+  const coinPay=Math.floor(RACE.bet*R_COIN_X*RACE.coins), pay=(win?Math.floor(RACE.bet*R_WIN_X):0)+coinPay, net=pay-RACE.bet;
+  S.money+=pay;   // ca la păcănele: fără S.total
+  if(win) S.raceWins=(S.raceWins||0)+1; else S.raceCrash=(S.raceCrash||0)+1;
+  if(RACE.coins>(S.raceBestCoins||0)) S.raceBestCoins=RACE.coins;
+  const sign=net>=0?'+':'-';
+  if(win){ RACE.msg=`🏁 Ai terminat! ${sign}${fmt(Math.abs(net))} lei`; pMsgR(`Ai terminat cursa cu ${RACE.coins} 💰: ${sign}${fmt(Math.abs(net))} lei`,'w');
+    sfx.prestige(); rain(20,['🏁','💶','💰']); emote('🤩',3200); say('Așa se conduce un BMW!'); }
+  else { RACE.msg=`💥 Bușit! ${sign}${fmt(Math.abs(net))} lei`; pMsgR(`Ai bușit mașina după ${Math.floor(RACE.t)}s. ${RACE.coins} 💰 strânse: ${sign}${fmt(Math.abs(net))} lei`,net>=0?'w':'l');
+    sfx.bad(); emote('😱',3200); say(RACE.allIn?'Mașina era pe credit, șefu’!':'Iar la tinichigiu…'); }
+  rDraw(); save(); refresh(); rUpd();
+}
+$('rStart').onclick=rStart;
+$('rLeft').onclick=()=>rSteer(-1); $('rRight').onclick=()=>rSteer(1);
+$('raceCv').addEventListener('pointerdown',e=>{ if(!RACE.run) return; const r=$('raceCv').getBoundingClientRect(); rSteer(e.clientX-r.left<r.width/2?-1:1); });
+$('rBets').onclick=e=>{ const b=e.target.closest('button'); if(!b||RACE.run) return; rPct=+b.dataset.p;
+  [...$('rBets').children].forEach(x=>x.classList.toggle('on',x===b)); rUpd(); };
+$('race').addEventListener('toggle',()=>{ if($('race').open&&S.bmwRace){ rSize(); rDraw(); rUpd(); } });
+addEventListener('resize',()=>{ if($('race').open&&S.bmwRace){ rSize(); rDraw(); } });
+addEventListener('keydown',e=>{
+  if(!RACE.run||document.querySelector('dialog[open]')) return;
+  if(e.code==='ArrowLeft'||e.code==='KeyA'){ e.preventDefault(); rSteer(-1); }
+  else if(e.code==='ArrowRight'||e.code==='KeyD'){ e.preventDefault(); rSteer(1); }
+});
 // ---------- Salvare CSV (cheie,valoare) ----------
 function csvExport(){
   save();
