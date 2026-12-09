@@ -290,6 +290,7 @@
   .dgrp button:hover{border-color:var(--cyan)}
   body.dock .demo{bottom:86px}
   .brand .demotag{font-size:.62rem;padding:2px 6px;border-radius:6px;background:var(--cyan);color:#14002a;letter-spacing:.05em;font-family:system-ui,sans-serif}
+  .icon.lang{font:800 .74rem/1 system-ui,"Segoe UI",sans-serif;letter-spacing:.04em}
   .revo.pacac{background:linear-gradient(135deg,rgba(255,213,74,.16),rgba(255,46,147,.12));border-color:rgba(255,213,74,.55)}
   .revo.pacac .primary{background:linear-gradient(90deg,var(--pink),var(--gold2));color:#2a0840}
   .revo.locked{background:rgba(255,255,255,.04);border-color:var(--line)}
@@ -368,6 +369,8 @@
   .tab svg{flex:none}
   @media (max-width:420px){
     .icon{width:34px;height:34px;border-radius:10px;font-size:.95rem} .tools{gap:4px;margin-left:6px}
+    .topbar{padding:10px;gap:8px} .brand .logo-mic{display:none}   /* loc pentru butonul de limbă */
+    body:has(.demotag) .mini{display:none}
     .tabs{gap:2px;padding:8px 6px 0}
     .tab{font-size:.8rem;padding:10px 2px;gap:4px;min-width:0}
     .item{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:9px 10px 11px 8px;min-height:64px}
@@ -383,74 +386,75 @@
 </style>
 </head>
 <body>
-<a class="skip" id="skip" href="#tab-shop">Sari la magazin</a>
+<a class="skip" id="skip" href="#tab-shop" data-en="Skip to the shop">Sari la magazin</a>
 <header class="topbar">
-  <div class="brand" id="logo" title="Click pe logo!"><span class="logo-mic">🎤</span><span class="logo-text">CU NUMĂR</span></div>
+  <div class="brand" id="logo" title="Click pe logo!" data-en-title="Click the logo!"><span class="logo-mic">🎤</span><span class="logo-text">CU NUMĂR</span></div>
   <div class="mini" id="mini" aria-hidden="true">0 lei</div>
   <div class="tools">
-    <button class="icon" id="mute" type="button" aria-label="Efecte sonore" title="Efecte sonore">🔊</button>
-    <button class="icon" id="music" type="button" aria-label="Muzică" title="Muzică 8-bit" aria-pressed="false">🎵</button>
-    <button class="icon" id="settingsBtn" type="button" aria-label="Setări și statistici" title="Setări și statistici">⚙️</button>
+    <button class="icon" id="mute" type="button" aria-label="Efecte sonore" data-en-aria="Sound effects" title="Efecte sonore">🔊</button>
+    <button class="icon" id="music" type="button" aria-label="Muzică" data-en-aria="Music" title="Muzică 8-bit" aria-pressed="false">🎵</button>
+    <button class="icon lang" id="langBtn" type="button"></button>
+    <button class="icon" id="settingsBtn" type="button" aria-label="Setări și statistici" data-en-aria="Settings and stats" title="Setări și statistici" data-en-title="Settings and stats">⚙️</button>
   </div>
 </header>
 
 <main class="layout">
-  <section class="card stagecard" aria-label="Scena">
+  <section class="card stagecard" aria-label="Scena" data-en-aria="Stage">
     <div class="rankrow"><span class="rank" id="rank">Cântăreț de bloc</span><span class="muted" id="nextRank"></span></div>
-    <div class="bar" title="Progres spre rangul următor"><div id="rankfill"></div></div>
+    <div class="bar" title="Progres spre rangul următor" data-en-title="Progress to the next rank"><div id="rankfill"></div></div>
     <div class="money"><span id="money">0</span><small>lei</small></div>
     <div class="rates">
-      <span class="pill" title="Venit pe secundă">⚡ <b id="cps">0</b> /sec</span>
-      <span class="pill" title="Câștig pe click">👆 <b id="cpc">1</b> /click</span>
+      <span class="pill" title="Venit pe secundă" data-en-title="Income per second">⚡ <b id="cps">0</b> /sec</span>
+      <span class="pill" title="Câștig pe click" data-en-title="Earnings per click">👆 <b id="cpc">1</b> /click</span>
     </div>
-    <div class="stage"><div class="spot"></div><div class="salring"></div><button id="mic" type="button" aria-label="Cântă (tasta Space)">🎤</button></div>
+    <div class="stage"><div class="spot"></div><div class="salring"></div><button id="mic" type="button" aria-label="Cântă (tasta Space)" data-en-aria="Sing (Space key)">🎤</button></div>
         <details class="paca" id="paca">
-      <summary>🎰 Păcănele de la colț <small>mizezi lei, câștigi (sau pierzi) pe loc</small></summary>
-      <div class="pmoney"><span>Banii tăi</span><b id="pMoney">0</b></div>
+      <summary>🎰 <span data-en="Corner slot machine">Păcănele de la colț</span> <small data-en="bet lei, win (or lose) on the spot">mizezi lei, câștigi (sau pierzi) pe loc</small></summary>
+      <div class="pmoney"><span data-en="Your money">Banii tăi</span><b id="pMoney">0</b></div>
       <div class="reels" aria-live="polite"><div class="reel" id="r0">🎤</div><div class="reel" id="r1">💎</div><div class="reel" id="r2">🍒</div></div>
       <div class="pmsg" id="pMsg"></div>
-      <div class="pbets"><span>Miza:</span><div class="seg" id="pBets"><button type="button" data-p="0.1" class="on">10%</button><button type="button" data-p="0.25">25%</button><button type="button" data-p="0.5">50%</button><button type="button" data-p="1">TOT 🔥</button></div></div>
-      <div class="pbet">Mizezi <b id="pBetAmt">0</b> lei</div>
-      <button class="primary" id="pSpin" type="button">Învârte!</button>
-      <details class="ptable"><summary>Tabela de câștiguri</summary><ul id="pTable"></ul><p class="note">Două simboluri la fel (oriunde) dau x1,5 din miză. Câștigurile de aici nu se numără la rang și la discuri de platină, doar îți umflă (sau îți golesc) portofelul.</p></details>
+      <div class="pbets"><span data-en="Bet:">Miza:</span><div class="seg" id="pBets"><button type="button" data-p="0.1" class="on">10%</button><button type="button" data-p="0.25">25%</button><button type="button" data-p="0.5">50%</button><button type="button" data-p="1" data-en="ALL 🔥">TOT 🔥</button></div></div>
+      <div class="pbet"><span data-en="Betting">Mizezi</span> <b id="pBetAmt">0</b> lei</div>
+      <button class="primary" id="pSpin" type="button" data-en="Spin!">Învârte!</button>
+      <details class="ptable"><summary data-en="Payout table">Tabela de câștiguri</summary><ul id="pTable"></ul><p class="note" data-en="Two matching symbols (anywhere) pay x1.5 your bet. Winnings here don't count toward ranks or platinum discs: they only fill (or empty) your wallet.">Două simboluri la fel (oriunde) dau x1,5 din miză. Câștigurile de aici nu se numără la rang și la discuri de platină, doar îți umflă (sau îți golesc) portofelul.</p></details>
     </details>
     <details class="paca race" id="race" hidden>
-      <summary>🏁 Cursa cu BMW-ul <small id="raceSum">ocolește taxiurile, strânge plicurile</small></summary>
+      <summary>🏁 <span data-en="The BMW race">Cursa cu BMW-ul</span> <small id="raceSum" data-en="dodge the taxis, grab the envelopes">ocolește taxiurile, strânge plicurile</small></summary>
       <div id="raceBody">
-        <div class="pmoney"><span>Banii tăi</span><b id="rMoney">0</b></div>
-        <canvas class="racecv" id="raceCv" aria-label="Pista de curse: săgeți stânga/dreapta sau atinge jumătatea stângă/dreaptă"></canvas>
-        <div class="rctl"><button class="btn" type="button" id="rLeft" aria-label="Bandă la stânga">◀</button><button class="btn" type="button" id="rRight" aria-label="Bandă la dreapta">▶</button></div>
-        <div class="pmsg" id="rMsg">Rezistă 30 de secunde: x1,8 din miză. Fiecare 💰 adună încă 5% din miză, chiar dacă bușești mașina.</div>
-        <div class="pbets"><span>Miza:</span><div class="seg" id="rBets"><button type="button" data-p="0.1" class="on">10%</button><button type="button" data-p="0.25">25%</button><button type="button" data-p="0.5">50%</button><button type="button" data-p="1">TOT 🔥</button></div></div>
-        <div class="pbet">Mizezi <b id="rBetAmt">0</b> lei</div>
-        <button class="primary" id="rStart" type="button">Pornește cursa!</button>
-        <p class="note">Taste: ← → sau A / D. Pe telefon: atinge stânga sau dreapta pistei. Câștigurile nu se numără la rang și la discuri de platină.</p>
+        <div class="pmoney"><span data-en="Your money">Banii tăi</span><b id="rMoney">0</b></div>
+        <canvas class="racecv" id="raceCv" aria-label="Pista de curse: săgeți stânga/dreapta sau atinge jumătatea stângă/dreaptă" data-en-aria="Race track: left/right arrows, or tap the left/right half"></canvas>
+        <div class="rctl"><button class="btn" type="button" id="rLeft" aria-label="Bandă la stânga" data-en-aria="Lane to the left">◀</button><button class="btn" type="button" id="rRight" aria-label="Bandă la dreapta" data-en-aria="Lane to the right">▶</button></div>
+        <div class="pmsg" id="rMsg" data-en="Survive 30 seconds: x1.8 your bet. Every 💰 adds another 5% of the bet, even if you crash.">Rezistă 30 de secunde: x1,8 din miză. Fiecare 💰 adună încă 5% din miză, chiar dacă bușești mașina.</div>
+        <div class="pbets"><span data-en="Bet:">Miza:</span><div class="seg" id="rBets"><button type="button" data-p="0.1" class="on">10%</button><button type="button" data-p="0.25">25%</button><button type="button" data-p="0.5">50%</button><button type="button" data-p="1" data-en="ALL 🔥">TOT 🔥</button></div></div>
+        <div class="pbet"><span data-en="Betting">Mizezi</span> <b id="rBetAmt">0</b> lei</div>
+        <button class="primary" id="rStart" type="button" data-en="Start the race!">Pornește cursa!</button>
+        <p class="note" data-en="Keys: ← → or A / D. On a phone: tap the left or right side of the track. Winnings don't count toward ranks or platinum discs.">Taste: ← → sau A / D. Pe telefon: atinge stânga sau dreapta pistei. Câștigurile nu se numără la rang și la discuri de platină.</p>
       </div>
     </details>
     <div class="combo" id="combo" aria-live="off" hidden></div>
-    <div class="hypehead"><span>🔥 HYPE</span><span id="hypelbl">Dă click rapid!</span></div>
+    <div class="hypehead"><span>🔥 HYPE</span><span id="hypelbl" data-en="Click fast!">Dă click rapid!</span></div>
     <div class="hype" role="progressbar" aria-label="Hype" aria-valuemin="0" aria-valuemax="100"><div id="hypebar"></div></div>
     <div class="fx" id="fx" aria-live="polite"></div>
-    <p class="fan" id="fan">„Hai, dă-i drumul, nea!”</p>
+    <p class="fan" id="fan" data-en="“Come on, let it rip!”">„Hai, dă-i drumul, nea!”</p>
     <p class="hint" id="hint">Apasă <kbd>Space</kbd> ca să cânți</p>
   </section>
 
-  <section class="card panel" aria-label="Magazin">
+  <section class="card panel" aria-label="Magazin" data-en-aria="Shop">
     <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" type="button" data-tab="shop" aria-selected="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>Magazin <span class="badge" id="bShop"></span></button>
-      <button class="tab" role="tab" type="button" data-tab="prest" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>Prestigiu <span class="badge" id="bPrest"></span></button>
-      <button class="tab" role="tab" type="button" data-tab="ach" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1.5A3.5 3.5 0 0 0 7.5 11M16 6h4v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 13v4M10 17h4M8.5 20h7"/></svg>Realizări <span class="badge" id="bAch"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="shop" aria-selected="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span data-en="Shop">Magazin</span> <span class="badge" id="bShop"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="prest" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg><span data-en="Prestige">Prestigiu</span> <span class="badge" id="bPrest"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="ach" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1.5A3.5 3.5 0 0 0 7.5 11M16 6h4v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 13v4M10 17h4M8.5 20h7"/></svg><span data-en="Achievements">Realizări</span> <span class="badge" id="bAch"></span></button>
     </nav>
 
     <div class="pane" id="tab-shop" role="tabpanel">
       <div class="toolbar">
-        <span class="muted">Cumpără câte:</span>
+        <span class="muted" data-en="Buy:">Cumpără câte:</span>
         <div class="seg" id="qty"><button type="button" data-q="1" class="on">x1</button><button type="button" data-q="10">x10</button><button type="button" data-q="max">Max</button></div>
       </div>
       <div id="upgBox" hidden>
-        <h3 class="uph">Îmbunătățiri <small id="upgN"></small></h3>
+        <h3 class="uph"><span data-en="Upgrades">Îmbunătățiri</span> <small id="upgN"></small></h3>
         <div class="list" id="upg"></div>
-        <h3 class="uph">Elemente</h3>
+        <h3 class="uph" data-en="Items">Elemente</h3>
       </div>
       <div class="list" id="shop"></div>
     </div>
@@ -460,53 +464,53 @@
         <div class="discrow">
           <span class="discic">💿</span>
           <div>
-            <div class="big"><b id="disc">0</b> discuri de platină</div>
-            <div class="muted" style="font-size:.85rem">Bonus permanent <b id="dmult" style="color:#fff">x1.0</b> la tot · <b id="davail" style="color:#fff">0</b> de cheltuit</div>
+            <div class="big"><b id="disc">0</b> <span data-en="platinum discs">discuri de platină</span></div>
+            <div class="muted" style="font-size:.85rem"><span data-en="Permanent bonus">Bonus permanent</span> <b id="dmult" style="color:#fff">x1.0</b> <span data-en="on everything ·">la tot ·</span> <b id="davail" style="color:#fff">0</b> <span data-en="to spend">de cheltuit</span></div>
           </div>
         </div>
-        <div class="gain"><span>Un album nou îți aduce acum</span><b id="pgain">—</b></div>
+        <div class="gain"><span data-en="A new album would bring you">Un album nou îți aduce acum</span><b id="pgain">—</b></div>
         <div class="bar"><div id="pfill"></div></div>
         <small class="note" id="pinfo"></small>
-        <button class="primary" id="prestBtn" type="button">Lansează un album nou 💿</button>
-        <small class="note">Banii și cumpărăturile se resetează. Discurile, upgrade-urile permanente și realizările rămân.</small>
+        <button class="primary" id="prestBtn" type="button" data-en="Release a new album 💿">Lansează un album nou 💿</button>
+        <small class="note" data-en="Money and purchases reset. Discs, permanent upgrades and achievements stay.">Banii și cumpărăturile se resetează. Discurile, upgrade-urile permanente și realizările rămân.</small>
       </div>
       <div class="revo" id="revo">
-        <div class="revohead"><span class="revoic">🍖</span><div><b>Revoluția Salamului</b><small>Upgrade special, o singură dată · schimbă felul în care se joacă</small></div></div>
-        <details class="revorules" id="revoRules"><summary>Cum funcționează?</summary>
+        <div class="revohead"><span class="revoic">🍖</span><div><b data-en="The Salami Revolution">Revoluția Salamului</b><small data-en="Special one-time upgrade · changes how the game plays">Upgrade special, o singură dată · schimbă felul în care se joacă</small></div></div>
+        <details class="revorules" id="revoRules"><summary data-en="How does it work?">Cum funcționează?</summary>
         <ul>
-          <li>Nu mai dai click la nimereală: <b>cânți pe ritm</b>. Inelul de salam din jurul microfonului pulsează pe beat.</li>
-          <li>Click-urile valorează <b>x3</b>. Loviturile <b>PERFECTE</b> pe beat cresc un combo de până la <b>x5</b>.</li>
-          <li>Pe lângă ritm (sau de două ori pe același beat) primești doar jumătate și pierzi combo-ul.</li>
-          <li>Venitul pasiv crește cu <b>+50%</b>, permanent.</li>
+          <li data-en="No more random clicking: <b>you sing on the beat</b>. The salami ring around the mic pulses with the beat.">Nu mai dai click la nimereală: <b>cânți pe ritm</b>. Inelul de salam din jurul microfonului pulsează pe beat.</li>
+          <li data-en="Clicks are worth <b>x3</b>. <b>PERFECT</b> hits on the beat build a combo of up to <b>x5</b>.">Click-urile valorează <b>x3</b>. Loviturile <b>PERFECTE</b> pe beat cresc un combo de până la <b>x5</b>.</li>
+          <li data-en="Off the beat (or twice on the same beat) you get only half and lose the combo.">Pe lângă ritm (sau de două ori pe același beat) primești doar jumătate și pierzi combo-ul.</li>
+          <li data-en="Passive income goes up <b>+50%</b>, permanently.">Venitul pasiv crește cu <b>+50%</b>, permanent.</li>
         </ul></details>
-        <button class="primary" id="revoBtn" type="button">Pornește revoluția · 8 💿</button>
+        <button class="primary" id="revoBtn" type="button" data-en="Start the revolution · 8 💿">Pornește revoluția · 8 💿</button>
         <small class="note" id="revoNote"></small>
       </div>
       <div class="revo pacac" id="pacaCard">
-        <div class="revohead"><span class="revoic">🎰</span><div><b>Păcănele de la colț</b><small>Upgrade special, o singură dată · risc mare, câștig mare</small></div></div>
-        <details class="revorules"><summary>Cum funcționează?</summary>
+        <div class="revohead"><span class="revoic">🎰</span><div><b data-en="Corner slot machine">Păcănele de la colț</b><small data-en="Special one-time upgrade · high risk, high reward">Upgrade special, o singură dată · risc mare, câștig mare</small></div></div>
+        <details class="revorules"><summary data-en="How does it work?">Cum funcționează?</summary>
         <ul>
-          <li>Apare un <b>aparat sub microfon</b>: mizezi 10%, 25%, 50% sau <b>TOT</b> din lei.</li>
-          <li>Trei la fel plătesc de <b>x3 până la x150</b>, două la fel dau <b>x1,5</b>. Altfel, pa banii.</li>
-          <li>Pe termen lung pierzi puțin (revenire ~91%), dar poți câștiga sau pierde enorm dintr-o învârtire.</li>
-          <li>Câștigurile nu se numără la rang și la discuri de platină.</li>
+          <li data-en="A <b>machine appears under the mic</b>: bet 10%, 25%, 50% or <b>ALL</b> of your lei.">Apare un <b>aparat sub microfon</b>: mizezi 10%, 25%, 50% sau <b>TOT</b> din lei.</li>
+          <li data-en="Three of a kind pays <b>x3 to x150</b>, a pair pays <b>x1.5</b>. Otherwise, bye-bye money.">Trei la fel plătesc de <b>x3 până la x150</b>, două la fel dau <b>x1,5</b>. Altfel, pa banii.</li>
+          <li data-en="In the long run you lose a little (~91% return), but a single spin can win or lose a fortune.">Pe termen lung pierzi puțin (revenire ~91%), dar poți câștiga sau pierde enorm dintr-o învârtire.</li>
+          <li data-en="Winnings don't count toward ranks or platinum discs.">Câștigurile nu se numără la rang și la discuri de platină.</li>
         </ul></details>
-        <button class="primary" id="pacaBuy" type="button">Deschide păcănelele · 5 💿</button>
+        <button class="primary" id="pacaBuy" type="button" data-en="Open the slots · 5 💿">Deschide păcănelele · 5 💿</button>
         <small class="note" id="pacaNote"></small>
       </div>
       <div class="revo pacac" id="raceCard">
-        <div class="revohead"><span class="revoic">🏁</span><div><b>Cursa cu BMW-ul</b><small>Upgrade special, o singură dată · îndemânare și nervi tari</small></div></div>
-        <details class="revorules"><summary>Cum funcționează?</summary>
+        <div class="revohead"><span class="revoic">🏁</span><div><b data-en="The BMW race">Cursa cu BMW-ul</b><small data-en="Special one-time upgrade · skill and steady nerves">Upgrade special, o singură dată · îndemânare și nervi tari</small></div></div>
+        <details class="revorules"><summary data-en="How does it work?">Cum funcționează?</summary>
         <ul>
-          <li>Apare o <b>pistă sub microfon</b>: mizezi 10%, 25%, 50% sau <b>TOT</b> din lei.</li>
-          <li>Ocolești taxiuri, autobuze și vaci pe 3 benzi. Rezistă <b>30 de secunde</b> și iei <b>x1,8</b> din miză.</li>
-          <li>Fiecare plic 💰 strâns adaugă 5% din miză, chiar dacă bușești mașina.</li>
-          <li>Câștigurile nu se numără la rang și la discuri de platină.</li>
+          <li data-en="A <b>track appears under the mic</b>: bet 10%, 25%, 50% or <b>ALL</b> of your lei.">Apare o <b>pistă sub microfon</b>: mizezi 10%, 25%, 50% sau <b>TOT</b> din lei.</li>
+          <li data-en="Dodge taxis, buses and cows on 3 lanes. Survive <b>30 seconds</b> and take <b>x1.8</b> your bet.">Ocolești taxiuri, autobuze și vaci pe 3 benzi. Rezistă <b>30 de secunde</b> și iei <b>x1,8</b> din miză.</li>
+          <li data-en="Every 💰 envelope you grab adds 5% of the bet, even if you crash.">Fiecare plic 💰 strâns adaugă 5% din miză, chiar dacă bușești mașina.</li>
+          <li data-en="Winnings don't count toward ranks or platinum discs.">Câștigurile nu se numără la rang și la discuri de platină.</li>
         </ul></details>
-        <button class="primary" id="raceBuy" type="button">Deschide cursele · 6 💿</button>
+        <button class="primary" id="raceBuy" type="button" data-en="Open the races · 6 💿">Deschide cursele · 6 💿</button>
         <small class="note" id="raceNote"></small>
       </div>
-      <h3>Upgrade-uri permanente <small id="pavail"></small></h3>
+      <h3><span data-en="Permanent upgrades">Upgrade-uri permanente</span> <small id="pavail"></small></h3>
       <div class="list" id="pshop"></div>
     </div>
 
@@ -516,50 +520,65 @@
     </div>
   </section>
 </main>
-<footer>Joc umoristic, făcut cu drag pentru cultura manelelor. Progresul se salvează automat.<span class="flag" role="img" aria-label="România"></span></footer>
+<footer><span data-en="A tongue-in-cheek game, made with love for manele culture. Progress saves automatically.">Joc umoristic, făcut cu drag pentru cultura manelelor. Progresul se salvează automat.</span><span class="flag" role="img" aria-label="România" data-en-aria="Romania"></span></footer>
 
 <aside class="sidekick" id="sk"><span class="kbub" id="kbub"></span>
   <button class="kick" id="kick" type="button" aria-label="Barosan" data-mood="nervous"><span class="kav" id="kav">😰</span></button>
   <span class="kchip"><span id="kacc" aria-hidden="true"></span><b id="kbonus"></b></span></aside>
-<aside class="demo" id="demo" hidden aria-label="Panou demo">
-  <details id="demoBox"><summary>🛠️ Mod demo <small class="dnote">(atinge ca să deschizi)</small></summary>
-  <p class="dnote">Salvare separată: progresul tău real nu se atinge.</p>
-  <div class="dgrp"><b>Bani</b><button type="button" data-d="m3">+1 K</button><button type="button" data-d="m6">+1 M</button><button type="button" data-d="m9">+1 Md</button><button type="button" data-d="m12">+1 T</button></div>
-  <div class="dgrp"><b>Prestigiu</b><button type="button" data-d="disc5">+5 💿</button><button type="button" data-d="disc50">+50 💿</button><button type="button" data-d="unlock">Deblochează minijocurile</button></div>
-  <div class="dgrp"><b>Barosan</b><button type="button" data-d="krank">Rang următor</button><button type="button" data-d="ksleep">Adoarme</button><button type="button" data-d="kwake">Trezește</button></div>
-  <div class="dgrp"><b>Petrecere</b><button type="button" data-d="shaw">🌯 Shaorma de aur</button><button type="button" data-d="evg">Eveniment bun</button><button type="button" data-d="evb">Eveniment rău</button><button type="button" data-d="hype">Hype maxim</button></div>
-  <div class="dgrp"><b>Altele</b><button type="button" data-d="hour">+1 oră de venit</button><button type="button" data-d="track">Piesa următoare</button><button type="button" data-d="ach">Toate realizările</button></div>
-  <div class="dgrp"><button type="button" data-d="reset">Resetează demo</button><button type="button" data-d="exit">Ieși din demo</button></div>
+<aside class="demo" id="demo" hidden aria-label="Panou demo" data-en-aria="Demo panel">
+  <details id="demoBox"><summary>🛠️ <span data-en="Demo mode">Mod demo</span> <small class="dnote" data-en="(tap to open)">(atinge ca să deschizi)</small></summary>
+  <p class="dnote" data-en="Separate save: your real progress is never touched.">Salvare separată: progresul tău real nu se atinge.</p>
+  <div class="dgrp"><b data-en="Money">Bani</b><button type="button" data-d="m3">+1 K</button><button type="button" data-d="m6">+1 M</button><button type="button" data-d="m9" data-en="+1 B">+1 Md</button><button type="button" data-d="m12">+1 T</button></div>
+  <div class="dgrp"><b data-en="Prestige">Prestigiu</b><button type="button" data-d="disc5">+5 💿</button><button type="button" data-d="disc50">+50 💿</button><button type="button" data-d="unlock" data-en="Unlock the minigames">Deblochează minijocurile</button></div>
+  <div class="dgrp"><b>Barosan</b><button type="button" data-d="krank" data-en="Next rank">Rang următor</button><button type="button" data-d="ksleep" data-en="Fall asleep">Adoarme</button><button type="button" data-d="kwake" data-en="Wake up">Trezește</button></div>
+  <div class="dgrp"><b data-en="Party">Petrecere</b><button type="button" data-d="shaw" data-en="🌯 Golden shawarma">🌯 Shaorma de aur</button><button type="button" data-d="evg" data-en="Good event">Eveniment bun</button><button type="button" data-d="evb" data-en="Bad event">Eveniment rău</button><button type="button" data-d="hype" data-en="Max hype">Hype maxim</button></div>
+  <div class="dgrp"><b data-en="Other">Altele</b><button type="button" data-d="hour" data-en="+1 hour of income">+1 oră de venit</button><button type="button" data-d="track" data-en="Next track">Piesa următoare</button><button type="button" data-d="ach" data-en="All achievements">Toate realizările</button></div>
+  <div class="dgrp"><button type="button" data-d="reset" data-en="Reset demo">Resetează demo</button><button type="button" data-d="exit" data-en="Leave demo">Ieși din demo</button></div>
   </details>
 </aside>
-<button id="dock" type="button" aria-label="Cântă (microfon)"><span class="dk-ic" aria-hidden="true">🎤</span><span class="dk-t"><b id="dkMoney">0</b> <small>lei</small></span><span class="dk-c">+<b id="dkCpc">1</b> /click</span></button>
-<div id="evt" role="status" aria-live="assertive" title="Click ca să închizi"></div>
+<button id="dock" type="button" aria-label="Cântă (microfon)" data-en-aria="Sing (microphone)"><span class="dk-ic" aria-hidden="true">🎤</span><span class="dk-t"><b id="dkMoney">0</b> <small>lei</small></span><span class="dk-c">+<b id="dkCpc">1</b> /click</span></button>
+<div id="evt" role="status" aria-live="assertive" title="Click ca să închizi" data-en-title="Click to close"></div>
 <div id="toasts" aria-live="polite"></div>
 
 <dialog id="dlg">
   <form method="dialog">
     <h2 id="dlgT"></h2>
     <div id="dlgB"></div>
-    <div class="dlgbtns"><button class="btn" value="no">Anulează</button><button class="btn go" value="ok" id="dlgOk">OK</button></div>
+    <div class="dlgbtns"><button class="btn" value="no" data-en="Cancel">Anulează</button><button class="btn go" value="ok" id="dlgOk">OK</button></div>
   </form>
 </dialog>
 
 <dialog id="settings">
   <form method="dialog">
-    <h2>⚙️ Setări și statistici</h2>
+    <h2 data-en="⚙️ Settings and stats">⚙️ Setări și statistici</h2>
     <dl class="stats" id="statsList"></dl>
-    <div class="setrow"><span>Efecte sonore</span><button class="btn" type="button" id="setSfx"></button></div>
-    <div class="setrow"><span>Muzică 8-bit</span><button class="btn" type="button" id="setMusic"></button></div>
-    <div class="setrow"><span>Mod demo 🛠️ <small class="muted" id="demoHint">(pentru prezentări, cu salvare separată)</small></span><button class="btn" type="button" id="demoToggle"></button></div>
-    <div class="setrow"><span>Piesa: <b id="trackName"></b><small class="muted" id="trackMode" style="display:block"></small></span><button class="btn" type="button" id="nextTrack" style="white-space:nowrap">Următoarea ⏭</button></div>
-    <div class="setrow" id="rowRhythm" hidden><span>Mod ritm 🍖 <small class="muted">(oprit = fără bonusul x3 la click)</small></span><button class="btn" type="button" id="setRhythm"></button></div>
-    <div class="setrow"><span>Salvare ca fișier CSV <small class="muted">(și pe alt dispozitiv)</small></span><span class="csvbtns"><button class="btn" type="button" id="csvOut">Exportă</button> <button class="btn" type="button" id="csvIn">Importă</button></span><input type="file" id="csvFile" accept=".csv,text/csv" hidden></div>
-    <div class="setrow"><span>Șterge tot progresul</span><button class="btn danger" type="button" id="reset">Resetează</button></div>
-    <div class="dlgbtns"><button class="btn" value="close">Închide</button></div>
+    <div class="setrow"><span data-en="Sound effects">Efecte sonore</span><button class="btn" type="button" id="setSfx"></button></div>
+    <div class="setrow"><span data-en="8-bit music">Muzică 8-bit</span><button class="btn" type="button" id="setMusic"></button></div>
+    <div class="setrow"><span>Limba · Language</span><button class="btn" type="button" id="setLang"></button></div>
+    <div class="setrow"><span><span data-en="Demo mode">Mod demo</span> 🛠️ <small class="muted" id="demoHint">(pentru prezentări, cu salvare separată)</small></span><button class="btn" type="button" id="demoToggle"></button></div>
+    <div class="setrow"><span><span data-en="Track:">Piesa:</span> <b id="trackName"></b><small class="muted" id="trackMode" style="display:block"></small></span><button class="btn" type="button" id="nextTrack" style="white-space:nowrap" data-en="Next ⏭">Următoarea ⏭</button></div>
+    <div class="setrow" id="rowRhythm" hidden><span><span data-en="Rhythm mode">Mod ritm</span> 🍖 <small class="muted" data-en="(off = no x3 click bonus)">(oprit = fără bonusul x3 la click)</small></span><button class="btn" type="button" id="setRhythm"></button></div>
+    <div class="setrow"><span><span data-en="Save as a CSV file">Salvare ca fișier CSV</span> <small class="muted" data-en="(also on another device)">(și pe alt dispozitiv)</small></span><span class="csvbtns"><button class="btn" type="button" id="csvOut" data-en="Export">Exportă</button> <button class="btn" type="button" id="csvIn" data-en="Import">Importă</button></span><input type="file" id="csvFile" accept=".csv,text/csv" hidden></div>
+    <div class="setrow"><span data-en="Delete all progress">Șterge tot progresul</span><button class="btn danger" type="button" id="reset" data-en="Reset">Resetează</button></div>
+    <div class="dlgbtns"><button class="btn" value="close" data-en="Close">Închide</button></div>
   </form>
 </dialog>
 
 <script>
+// ---------- Limba (RO / EN) ----------
+// ?lang=en|ro în adresă are prioritate, apoi alegerea salvată; implicit româna
+const LANGS=['ro','en'];
+const LANG=(()=>{ const q=new URLSearchParams(location.search).get('lang'); if(LANGS.includes(q)) return q;
+  try{ const v=localStorage.getItem('manele_tycoon_v1_lang'); if(LANGS.includes(v)) return v; }catch(e){} return 'ro'; })();
+const EN=LANG==='en';
+const L=(ro,en)=>EN?en:ro;                 // alege textul în limba curentă
+const NUMLOC=EN?'en-US':'ro-RO';
+document.documentElement.lang=LANG;
+if(EN){                                    // textele fixe din pagină au varianta engleză în data-en*
+  document.querySelectorAll('[data-en]').forEach(e=>e.innerHTML=e.dataset.en);
+  document.querySelectorAll('[data-en-aria]').forEach(e=>e.setAttribute('aria-label',e.dataset.enAria));
+  document.querySelectorAll('[data-en-title]').forEach(e=>e.title=e.dataset.enTitle);
+}
 // ---------- Date ----------
 const items = [
   // click upgrades (type:'click') si generatoare (type:'cps')
@@ -720,6 +739,91 @@ const achs = [
   {ic:'🔧', n:'Client fidel la tinichigiu: 10 mașini bușite', c:s=>(s.raceCrash||0)>=10},
 ];
 
+// ---------- English: elemente, ranguri, prestigiu, fani, realizări, îmbunătățiri ----------
+if(EN){
+  const IN={mic1:'Corded microphone',chain:'Gold chain (thick)',ring:'Rings on every finger',glass:'Sunglasses at night',acc:'Accordion player',
+    clar:'Clarinet player',drum:'Drummer & keyboard',wed:'500-guest wedding',yt:'YouTube music video',bmw:'BMW with speakers in the trunk',
+    villa:'Villa with a pool and a lion',arena:'Concert at the National Arena',teeth:'Gold teeth',boxe:'Speakers as tall as the block',
+    fur:'Fur coat in July',dance:'Backstage dancers',dj:'Wedding DJ',tiktok:'Viral TikTok account',club:'Club in Mamaia',tour:'Diaspora tour',
+    label:'Your own record label',tv:'24/7 manele TV channel',euro:'Eurovision (with pyrotechnics)',moon:'Concert on the Moon',
+    autotune:'Pirated autotune',shoes:'Patent heeled shoes',rolex:'Market Rolex (almost original)',diamond:'Diamond microphone',
+    cousin:'Cousin on the mixer',grill:'Mici & sarmale stand',barber:'Barbershop with manele on the speaker',taxi:'Taxi fleet with manele at full blast',
+    pension:'Guesthouse with weddings every weekend',streams:'A million views',fest:'Beach manele festival',karaoke:'Karaoke bar chain',
+    cruise:'Black Sea manele cruise',sat:'Your own manele satellite',galaxy:'Intergalactic tour',hall:'The Manele Pantheon'};
+  items.forEach(it=>{ if(IN[it.id]) it.name=IN[it.id];
+    it.desc='+'+it.val.toLocaleString('en-US')+' '+(it.val===1?'leu':'lei')+'/'+(it.type==='click'?'click':'sec'); });
+  ['Block singer','Neighbourhood wedding star','TikTok star','King of the party','God of manele','Living legend of the Balkans','Emperor of Manele 👑','Manele Ambassador to the Universe 🌌']
+    .forEach((n,i)=>ranks[i][1]=n);
+  const PN={clickx:['Golden voice','+25% lei/click per level'],cpsx:['Elite orchestra','+25% lei/sec per level'],
+    start:['Record label advance','Start each round with 1K / 10K / 100K / 1M / 10M lei'],cheap:['Wedding discounts','-4% on every shop price'],
+    hype:['Lasting hype','The hype bar drains 12% slower'],bonus:['Generous fans','Golden shawarma 🌯 15% more often and 20% bigger'],
+    auto:['Bodyguard with a mic','Clicks 0.5 times/sec for you, per level'],shield:['Party insurance','Bad events: -15% damage and -5% chance per level'],
+    offline:['Sing in your sleep','Offline income: 10% per level, up to 4 hours']};
+  pitems.forEach(p=>{ if(PN[p.id]){ p.name=PN[p.id][0]; p.desc=PN[p.id][1]; } });
+  fans.splice(0,fans.length,'“Come on, let it rip!”','“One more, boss!”','“Now that’s a real artist!”','“Heart of gold, bro!”',
+    '“Turn it up so the neighbours hear!”','“Tell me you love me, but say it with autotune!”','“Sing us a love song!”',
+    '“What a voice! Take 100 lei!”','“My money, your song!”','“A dedication for the bride!”','“Lord, that chain! That gold!”','“That’s how it’s done, godfather!”');
+  bigEvents[0].t='💸 Money rain at the wedding! x7 for 15 seconds!'; bigEvents[1].t='🔥 Live dedication! x3 for 20 seconds!';
+  const AN=['First click','100 clicks','1,000 clicks','Saved up 1,000 lei','1 million lei','1 billion lei','A full orchestra','Caught 5 golden shawarmas',
+    'Got yourself the BMW','National Arena','Viral on TikTok','Golden smile','Made it to Eurovision','Concert on the Moon','Bought 50 things','10,000 clicks',
+    'First platinum disc','10 platinum discs','50 platinum discs','Released 5 albums','First prestige upgrade','Tried everything in the prestige shop',
+    'Maximum hype','Caught 25 golden shawarmas','Caught 100 golden shawarmas','First party incident','10 party incidents','50 party incidents',
+    'Angry neighbour (first loss)','Survived 5 mishaps','100 million lei','1 trillion lei','100,000 clicks','Bought 200 things',
+    'Full crew (one of every passive earner)','Became the Emperor of Manele','Diamond microphone','Your own manele satellite','The Manele Pantheon',
+    'Mici stand in front of the stage','100 party incidents','The Salami Revolution','20 combo on the beat','Max combo on the beat (40)',
+    'First item upgrade bought','10 item upgrades in one round',
+    'Barosan puts on his shades','Barosan got a gold chain','Barosan with a watch and rings','Barosan has a BMW','Barosan, businessman',
+    'Barosan with a villa and a lion','Barosan, the Emperor in the shadows (+35%)','Chatted with Barosan (10 times)','Best mates with Barosan (50 times)',
+    'Let Barosan doze off','Woke Barosan up 10 times','Barosan saw 5 golden shawarmas',
+    'First spin at the slots','50 spins at the slots','Jackpot: three microphones','Lost EVERYTHING at the slots (all-in)','A million from a single spin',
+    'First BMW race','Finished a race without crashing','Crashed the BMW','10 envelopes in one race','25 BMW races','10 races finished without a scratch',
+    'Three races finished in a row','Finished a race betting EVERYTHING','20 envelopes in one race','100 envelopes picked up off the road',
+    'A million from a single race','Crashed in the first 3 seconds','Drove the BMW into the cow','Loyal body-shop customer: 10 cars crashed'];
+  if(AN.length===achs.length) achs.forEach((a,i)=>a.n=AN[i]); else console.warn('EN: achievement list out of sync');
+  window.UP_EN=({
+    mic1:[['New cable, no echo','No more buzzing in the chorus'],['Foam on the mic','Heard even in the back row'],['Wireless mic (almost)','The battery lasts until the second wedding']],
+    chain:[['Another row of links','The weight does the talking'],['Lion pendant','See the lion, pay double'],['Chain visible from space','The glare bothers air traffic']],
+    ring:[['A ring on the pinky too','No finger left bare'],['Monogrammed signet ring','You sign with your fist'],['A glove made of rings','Shines even when shaking hands']],
+    glass:[['Wider frames','The face disappears, the attitude stays'],['Premium tinted lenses','I see everyone, nobody sees me'],['LED sunglasses','Visible from Ploiești']],
+    teeth:[['One more gold tooth','The smile weighs more'],['24-carat gold','Rings with every word'],['Teeth cast from a bullion bar','The dentist wants a deposit']],
+    boxe:[['Another floor of speakers','The upstairs neighbours applaud'],['Subwoofer the size of a car','Rattles windows in the next neighbourhood'],['Speakers the size of the district','Heard all the way at the post office']],
+    fur:[['Fox collar','The sweat is part of the outfit'],['Ankle-length fur','Your steps sound rich'],['Air-conditioned fur','July doesn’t matter anymore']],
+    shoes:[['A taller heel','3 cm taller, 30% more respected'],['Mirror-finish polish','The crowd sees their faces in them'],['Shoes with spurs','You hear the steps from the stage']],
+    rolex:[['One extra link on the strap','Almost as heavy'],['Diamond dial (cubic zirconia)','Sparkles with a one-month warranty'],['Wedding alarm watch','Rings right when the envelopes come']],
+    diamond:[['A bigger diamond','No longer fits in a pocket'],['Certified microphone','Comes with papers from the notary'],['Mic cut from a diamond bar','Insured separately from you']],
+    acc:[['Bellows fixed with tape','Now it breathes in the chorus too'],['Mother-of-pearl buttons','Every note shines'],['Electric accordion','Never tires at 3-day weddings']],
+    cousin:[['Headphones from the market','Hears with at least one ear'],['Mixer with 2 extra knobs','Neither does anything, but it looks good'],['Laptop with pirated autotune','The cousin is a producer now']],
+    clar:[['New mouthpiece','No more air leaking out'],['Silver clarinet','Sounds like luxury Balkans'],['Clarinet with effects','Cries right on cue']],
+    dance:[['Extra sequins on the dress','Visible from the last row'],['Choreography with a fan','Hair flies on the beat'],['Dancer with a guaranteed encore','Won’t leave until the envelope runs out']],
+    grill:[['Quality charcoal','The smoke does the advertising'],['Mici with unlimited mustard','The queue grows on its own'],['Self-service grill','Sarmale even at 3 a.m.']],
+    drum:[['Drum with new skins','Hits with more courage'],['Keyboard with 6 rhythms','All of them sound like a hora'],['Keyboard with autotune and lights','Gets the neighbours dancing too']],
+    dj:[['Backup speakers','The wedding never goes silent'],['Remote control for the godparents','Music on command'],['Smoke and lasers setup','The bride cries by accident']],
+    barber:[['Spare scissors','Cuts on the beat too'],['Massage chair','Clients ask for an encore'],['All-inclusive session','Haircut, shave and a chorus to go']],
+    taxi:[['Speakers in the trunk','Every driver on the same song'],['Disco siren lights','Hit traffic with rhythm'],['Fleet with its own radio','Even on CB']],
+    wed:[['100 more guests','Envelopes on a conveyor belt'],['Longer godparents’ table','They all gave more than that'],['Two-day wedding party','On day three, envelopes come in instalments']],
+    pension:[['Bigger terrace','Fits five weddings at once'],['Pool for the godparents','They jump in, the envelopes flow'],['Booked for two years','The couple is still on the first photo']],
+    club:[['Spare disco ball','The first one falls now and then'],['Neon bar','Pricier drinks, with style'],['VIP lounge on the beach','The sand is imported']],
+    yt:[['ALL-CAPS title','Healthy click-bait'],['Thumbnail with a big face','Visible even under a thumb'],['Autoplay playlist','Doesn’t stop even at 3 a.m.']],
+    streams:[['A comment from a fan','Same text on 500 accounts'],['Trending in the diaspora','From Madrid to Turin'],['Ads every 30 seconds','Every view costs extra']],
+    bmw:[['Shinier rims','Seen from across traffic'],['Subwoofer in the trunk','The car dances on its own'],['BMW with nightclub lights','Just right for the traffic light']],
+    tour:[['Bigger coach','Room for the sausage luggage too'],['Shows in Turin and Madrid','Romanians abroad pay gladly'],['Tour with an envelope bodyguard','Not one banknote lost on the road']],
+    fest:[['One more beach stage','The sand vibrates'],['VIP camping area','A tent costs as much as a flat'],['Fireworks finale','Visible from Bulgaria']],
+    villa:[['Heated pool','The lion bathes in warm water'],['Gate with golden lions','Opens by itself on the chorus'],['Villa with a helipad','The godfather arrives by helicopter']],
+    karaoke:[['Extra mic on every table','Nobody waits in line'],['Song ordered with the food','First verse is free'],['Franchised bar chain','Same chorus, three cities']],
+    label:[['Contract with small print','Nobody reads the last page'],['Studio with unlimited autotune','Every voice turns to gold'],['Distribution in every corner shop','Tapes reach the petrol stations too']],
+    cruise:[['All-you-can-eat sarmale buffet','Passengers never get off'],['Stage on the top deck','The sea sings along'],['Golden anchor','Stops wherever it’s sung to']],
+    arena:[['Another tier of seats','Everyone sings the chorus, especially the back'],['Giant screens with your face','Every pore in 4K'],['Fireworks with your logo','Visible even from Chitila']],
+    tv:[['Dedication show','The 3 a.m. messages are a hit'],['Non-stop music videos','Ratings guaranteed'],['Gold teleshopping','Sells chains at a quarter of the price']],
+    sat:[['Bigger dish','Picks up manele from Mars'],['Golden solar panel','Works at night too'],['Orbit over the Balkans','Every country pays royalties']],
+    euro:[['Extra pyrotechnics','The jury blinks twice'],['Winged costume','Flies until the final vote'],['Votes from the whole diaspora','Zero points from France no longer matter']],
+    moon:[['Tent under the Moon’s craters','Heard from Earth'],['Speakers with lunar echo','The chorus comes back late'],['Flag with a microphone','Conquered in the name of manele']],
+    galaxy:[['Ship with side speakers','Sings even in a vacuum'],['Envelopes from every galaxy','The currency is renamed galactic lei'],['Four-armed audience','Double applause']],
+    autotune:[['A better crack','Piracy, version 2'],['Robot-voice plugin','Not one wrong note left'],['Studio-grade autotune','Even street shouting sounds perfect']],
+    tiktok:[['Cat-ear filter','Spreads in the blink of an eye'],['15-second viral dance','Every kid on the block does it'],['Verified with a blue tick','Brands start calling']],
+    hall:[['Gold statue with a mic','Visitors leave envelopes'],['Hall with godparent acoustics','Sounds better than at a wedding'],['Pantheon with an angel choir','Sings the chorus from the heavens']]
+  });
+}
+
 // ---------- Îmbunătățiri pentru elementele din magazin ----------
 // fiecare element are 3 trepte care dublează ce produce; se deblochează la 10 / 25 / 50 bucăți deținute
 const UP_AT=[10,25,50], UP_COST=[40,600,15000];
@@ -766,7 +870,8 @@ const UP_TXT={
   tiktok:[['Filtru cu urechi de pisică','Se răspândește cât ai clipi'],['Dans viral de 15 secunde','Toți copiii din cartier îl fac'],['Verificat cu bifă albastră','Brandurile încep să sune']],
   hall:[['Statuie din aur cu microfon','Vizitatorii lasă plicuri'],['Sală cu acustica nașilor','Se aude mai bine ca la nuntă'],['Panteon cu cor de îngeri','Cântă refrenul din ceruri']]
 };
-const ups=items.flatMap(it=>UP_AT.map((at,t)=>{ const x=(UP_TXT[it.id]||[])[t]||['Îmbunătățire '+(t+1),'Mai bine, nu mai mult'];
+if(EN&&window.UP_EN) Object.assign(UP_TXT,window.UP_EN);
+const ups=items.flatMap(it=>UP_AT.map((at,t)=>{ const x=(UP_TXT[it.id]||[])[t]||[L('Îmbunătățire ','Upgrade ')+(t+1),L('Mai bine, nu mai mult','Better, not more')];
   return {key:it.id+':'+t,it,t,at,cost:it.base*UP_COST[t],ic:it.ic,name:x[0],
     desc:`${x[1]} · ${it.name} x2`}; }));
 
@@ -791,8 +896,8 @@ const $=id=>document.getElementById(id);
 const set=(el,t)=>{ if(el._t!==t){ el.textContent=t; el._t=t; } };   // scrie în DOM doar când se schimbă
 const lvl=id=>S.pu[id]||0;
 const cost=it=>Math.ceil(it.base*Math.pow(1.15,S.own[it.id]||0)*Math.pow(0.96,lvl('cheap'))*(tm.disc>0?0.7:1));
-const fmt=n=>{ if(n<1e4) return Math.floor(n).toLocaleString('ro-RO');
-  const u=['','K','M','mld','T','Q']; let i=0; while(n>=1000&&i<u.length-1){n/=1000;i++}
+const fmt=n=>{ if(n<1e4) return Math.floor(n).toLocaleString(NUMLOC);
+  const u=['','K','M',L('mld','B'),'T','Q']; let i=0; while(n>=1000&&i<u.length-1){n/=1000;i++}
   return n.toFixed(n<10?2:n<100?1:0)+' '+u[i]; };
 // ---- Prestigiu: discuri de platină, +10% permanent la tot, per disc ----
 const discMult=()=>1+0.1*S.disc;
@@ -830,6 +935,15 @@ const KS=[
   [1e11,'Barosan cu vilă și leu','🏰',['Vila are piscină, leu și parcare pentru nași.','Pe mine mă cheamă Barosan, pe ceilalți îi cheamă cu numărul.']],
   [1e13,'Barosan, Împăratul din umbră','👑',['Eu decid ce se cântă la nunțile din Univers.','Pe scenă ești tu, dar în umbră sunt eu.']]
 ];
+if(EN) [['Barosan, apprentice bodyguard',['I hold the door, you hold the mic.','Boss, when do we get an envelope too?']],
+  ['Barosan in sunglasses',['My shades cost as much as 3 weddings.','You see better at night with them. I think.']],
+  ['Barosan with a gold chain',['This chain weighs more than your voice.','Don’t put it in the wash, it’s on credit.']],
+  ['Barosan with a watch and rings',['The watch is spot on. Got it at the market.','With these rings I don’t shake hands anymore.']],
+  ['Barosan with a BMW',['My BMW has speakers even in the mirrors.','See you at the traffic light, at full volume.']],
+  ['Barosan, businessman',['I don’t hold the door anymore. I buy it.','I need an office with a view of the stage.']],
+  ['Barosan with a villa and a lion',['The villa has a pool, a lion and parking for the godparents.','Me, they call Barosan. Everyone else gets called by number.']],
+  ['Barosan, the Emperor in the shadows',['I decide what gets sung at every wedding in the Universe.','You’re on stage, but I’m in the shadows.']]]
+  .forEach((x,i)=>{ KS[i][1]=x[0]; KS[i][3]=x[1]; });
 let kStage=-1, kAsleep=false, lastAct=Date.now();
 const K_BONUS=.05;   // +5% la tot venitul pentru fiecare treaptă a lui Barosan
 const kStageOf=t=>{ let s=0; KS.forEach((x,i)=>{ if(t>=x[0]) s=i; }); return s; };
@@ -838,8 +952,8 @@ const kMul=()=>1+(kAsleep?0:K_BONUS*kStageOf(S.total));   // când doarme, bonus
 const KF=['😰','🙂','😏','🤑','😎','🧐','😌','😈'];
 const kMood=s=>kAsleep?'asleep':s<2?'nervous':s<6?'cool':'boss';
 function kFace(){ const st=Math.max(0,kStage); $('kav').textContent=kAsleep?'😴':KF[st]; $('kick').dataset.mood=kMood(st);
-  const bn=kAsleep?'💤 bonus oprit':st?`+${Math.round(st*K_BONUS*100)}% venit`:'fără bonus încă'; set($('kbonus'),bn);
-  $('kick').setAttribute('aria-label',KS[st][1]+', '+(kAsleep?'doarme: atinge-l ca să-l trezești și să pornești bonusul':bn)); $('kick').title=KS[st][1]+' · '+bn; }
+  const bn=kAsleep?L('💤 bonus oprit','💤 bonus off'):st?`+${Math.round(st*K_BONUS*100)}% ${L('venit','income')}`:L('fără bonus încă','no bonus yet'); set($('kbonus'),bn);
+  $('kick').setAttribute('aria-label',KS[st][1]+', '+(kAsleep?L('doarme: atinge-l ca să-l trezești și să pornești bonusul','asleep: tap him to wake him up and restart the bonus'):bn)); $('kick').title=KS[st][1]+' · '+bn; }
 // o reacție scurtă (față temporară), apoi revine la fața de treaptă
 function emote(face,ms=2600){ if(kAsleep) return; $('kav').textContent=face; clearTimeout(emote._t); emote._t=setTimeout(kFace,ms); }
 function say(txt,ms=3400){ const b=$('kbub'); b.textContent=txt; b.classList.add('on'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('on'),ms); }
@@ -855,12 +969,12 @@ function renderK(){
   set($('kacc'),KS.slice(1,s+1).map(x=>x[2]).slice(-4).join(''));
   kFace();
   if(up){ const k=$('kick'); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop');
-    toast('🧔 '+KS[s][1]+' · +'+Math.round(s*K_BONUS*100)+'% venit'); say(KS[s][3][0],4200); emote('🤩',3600); sfx.ach(); }
+    toast('🧔 '+KS[s][1]+' · +'+Math.round(s*K_BONUS*100)+L('% venit','% income')); say(KS[s][3][0],4200); emote('🤩',3600); sfx.ach(); }
 }
 function row(cls,ic,name,desc){
   const d=document.createElement('button'); d.type='button'; d.className='item '+cls;
   d.innerHTML=`<span class="ic"></span><span class="info"><b class="nm"></b><small class="ds"></small><small class="meta"></small></span>
-    <span class="price"><i class="tag">Recomandat</i><span class="c"></span><span class="own"></span></span><span class="prog"><i></i></span>`;
+    <span class="price"><i class="tag">${L('Recomandat','Best pick')}</i><span class="c"></span><span class="own"></span></span><span class="prog"><i></i></span>`;
   const r={d,ic:d.querySelector('.ic'),nm:d.querySelector('.nm'),ds:d.querySelector('.ds'),meta:d.querySelector('.meta'),
     own:d.querySelector('.own'),c:d.querySelector('.c'),prog:d.querySelector('.prog i')};
   set(r.ic,ic); set(r.nm,name); set(r.ds,desc); return r;
@@ -886,19 +1000,19 @@ function refresh(){
     r.d.classList.remove('best');
     if(r.d.hidden) return;
     r.d.classList.toggle('mystery',mys);
-    set(r.ic,mys?'❓':it.ic); set(r.nm,mys?'???':it.name); set(r.ds,mys?'Strânge mai mulți bani ca să afli ce urmează…':it.desc);
+    set(r.ic,mys?'❓':it.ic); set(r.nm,mys?'???':it.name); set(r.ds,mys?L('Strânge mai mulți bani ca să afli ce urmează…','Earn more to find out what comes next…'):it.desc);
     const n=qtyFor(it), c=costN(it,n), ok=S.money>=c;
     r.d.classList.toggle('ok',ok); r.d.classList.toggle('off',!ok);
     if(ok&&!mys){ afford++;
       // câștig pe leu: generatoarele contează la venitul pasiv, upgrade-urile de click la ~3 click-uri/sec
       const eff=(it.type==='cps'?it.val*upMul(it)*cM:it.val*upMul(it)*kM*3)/cost(it); if(eff>bestEff){ bestEff=eff; bestIt=it; } }
     set(r.c,(n>1?'x'+n+' · ':'')+fmt(c)+' lei');
-    set(r.own,own?'ai '+own:'');
+    set(r.own,own?L('ai '+own,own+' owned'):'');
     set(r.meta,!own?'':it.type==='cps'
-      ? `produce ${fmt(it.val*own*upMul(it)*cM)}/sec${cps>0?' · '+Math.round(it.val*own*upMul(it)*cM/cps*100)+'%':''}`
-      : `+${fmt(it.val*own*upMul(it)*kM)} la fiecare click`);
+      ? `${L('produce','makes')} ${fmt(it.val*own*upMul(it)*cM)}/sec${cps>0?' · '+Math.round(it.val*own*upMul(it)*cM/cps*100)+'%':''}`
+      : `+${fmt(it.val*own*upMul(it)*kM)} ${L('la fiecare click','per click')}`);
     r.prog.style.width=Math.min(100,S.money/c*100)+'%';
-    r.d.setAttribute('aria-label',mys?'Upgrade necunoscut':`${it.name}, ${it.desc}, ${fmt(c)} lei, ai ${own}`);
+    r.d.setAttribute('aria-label',mys?L('Upgrade necunoscut','Unknown item'):`${it.name}, ${it.desc}, ${fmt(c)} lei, ${L('ai','owned')} ${own}`);
   });
   // îmbunătățiri: apar când ai destule bucăți; arătăm cel mult 4, cele mai ieftine primele
   const avUp=ups.filter(u=>!S.up[u.key]&&(S.own[u.it.id]||0)>=u.at).sort((a,b)=>a.cost-b.cost);
@@ -907,12 +1021,12 @@ function refresh(){
     const ok=S.money>=u.cost; if(ok) upAfford++;
     r.d.classList.toggle('ok',ok); r.d.classList.toggle('off',!ok); r.d.style.order=k;
     set(r.c,fmt(u.cost)+' lei'); r.prog.style.width=Math.min(100,S.money/u.cost*100)+'%';
-    r.d.setAttribute('aria-label',`Îmbunătățire: ${u.name}. ${u.desc}, ${fmt(u.cost)} lei`); });
-  $('upgBox').hidden=!avUp.length; set($('upgN'),avUp.length>4?`încă ${avUp.length-4} în așteptare`:'');
+    r.d.setAttribute('aria-label',`${L('Îmbunătățire','Upgrade')}: ${u.name}. ${u.desc}, ${fmt(u.cost)} lei`); });
+  $('upgBox').hidden=!avUp.length; set($('upgN'),avUp.length>4?L(`încă ${avUp.length-4} în așteptare`,`${avUp.length-4} more waiting`):'');
   // un rând recomandat doar când ai de ales (cel puțin două la îndemână)
   bestPick=afford>=2?bestIt:null;
   if(bestPick){ const r=R[bestPick.id]; r.d.classList.add('best');
-    r.d.setAttribute('aria-label',r.d.getAttribute('aria-label')+', recomandat'); }
+    r.d.setAttribute('aria-label',r.d.getAttribute('aria-label')+L(', recomandat',', best pick')); }
   set($('bShop'),afford+upAfford?String(afford+upAfford):'');
   set($('dkMoney'),fmt(S.money)); set($('dkCpc'),fmt(cpc));
   if($('paca').open&&!pBusy) pUpd();
@@ -921,12 +1035,12 @@ function refresh(){
   // prestigiu
   const pg=discGain(), avail=S.disc-S.spent, run=Math.max(0,S.total-S.base);
   set($('disc'),String(S.disc)); set($('dmult'),'x'+discMult().toFixed(1)); set($('davail'),String(avail));
-  set($('pavail'),'ai '+avail+' 💿 de cheltuit');
+  set($('pavail'),L('ai '+avail+' 💿 de cheltuit',avail+' 💿 to spend'));
   set($('pgain'),pg>=1?`+${pg} 💿 (+${pg*10}%)`:'—');
   const prevAt=pg*pg*1e6, nextAt=(pg+1)*(pg+1)*1e6;
   $('pfill').style.width=Math.min(100,(run-prevAt)/(nextAt-prevAt)*100)+'%';
-  set($('pinfo'),pg<1?`Mai ai de strâns ${fmt(1e6-run)} lei în runda asta pentru primul disc.`
-    :`Următorul disc la ${fmt(nextAt)} lei câștigați în rundă (acum ${fmt(run)}).`);
+  set($('pinfo'),pg<1?L(`Mai ai de strâns ${fmt(1e6-run)} lei în runda asta pentru primul disc.`,`Earn ${fmt(1e6-run)} more lei this round for your first disc.`)
+    :L(`Următorul disc la ${fmt(nextAt)} lei câștigați în rundă (acum ${fmt(run)}).`,`Next disc at ${fmt(nextAt)} lei earned this round (now ${fmt(run)}).`));
   $('prestBtn').disabled=pg<1;
   let pAfford=0;
   pitems.forEach(p=>{
@@ -942,47 +1056,47 @@ function refresh(){
   const pacaOk=!S.paca&&avail>=PACA_COST;
   $('pacaCard').classList.toggle('done',!!S.paca); $('pacaCard').classList.toggle('locked',!S.paca&&!pacaOk);
   $('pacaBuy').hidden=!!S.paca; $('pacaBuy').disabled=!pacaOk;
-  set($('pacaNote'),S.paca?'🎰 Păcănelele sunt deschise: le găsești sub microfon.':pacaOk?'Gata de deschis. Joacă doar cu bani pe care îți permiți să-i pierzi!':`Se deblochează la ${PACA_COST} 💿 de cheltuit (ai ${avail}).`);
+  set($('pacaNote'),S.paca?L('🎰 Păcănelele sunt deschise: le găsești sub microfon.','🎰 The slots are open: you’ll find them under the mic.'):pacaOk?L('Gata de deschis. Joacă doar cu bani pe care îți permiți să-i pierzi!','Ready to open. Only bet what you can afford to lose!'):L(`Se deblochează la ${PACA_COST} 💿 de cheltuit (ai ${avail}).`,`Unlocks with ${PACA_COST} 💿 to spend (you have ${avail}).`));
   $('paca').hidden=!pacaOn();
   if((S.races||0)>0&&!S.bmwRace) S.bmwRace=1;   // cine a condus deja păstrează cursele
   const raceOk=!S.bmwRace&&avail>=RACE_COST;
   $('raceCard').classList.toggle('done',!!S.bmwRace); $('raceCard').classList.toggle('locked',!S.bmwRace&&!raceOk);
   $('raceBuy').hidden=!!S.bmwRace; $('raceBuy').disabled=!raceOk;
-  set($('raceNote'),S.bmwRace?'🏁 Cursele sunt deschise: pista e sub microfon.':raceOk?'Gata de deschis. Centura pusă, șefu’!':`Se deblochează la ${RACE_COST} 💿 de cheltuit (ai ${avail}).`);
+  set($('raceNote'),S.bmwRace?L('🏁 Cursele sunt deschise: pista e sub microfon.','🏁 The races are open: the track is under the mic.'):raceOk?L('Gata de deschis. Centura pusă, șefu’!','Ready to open. Seatbelt on, boss!'):L(`Se deblochează la ${RACE_COST} 💿 de cheltuit (ai ${avail}).`,`Unlocks with ${RACE_COST} 💿 to spend (you have ${avail}).`));
   $('race').hidden=!S.bmwRace;
   if($('race').open&&S.bmwRace&&!RACE.run) rUpd();
   $('revo').classList.toggle('done',!!S.salam);
   $('revo').classList.toggle('locked',!S.salam&&!revoOk);
   if(revoOk&&!$('revoRules')._seen){ $('revoRules').open=true; $('revoRules')._seen=true; }   // se desface singur când devine posibil
   $('revoBtn').hidden=!!S.salam; $('revoBtn').disabled=!revoOk;
-  set($('revoNote'),S.salam?'🍖 Revoluția e în desfășurare! Modul ritm se poate opri din ⚙️ Setări.'
-    :revoOk?'Gata de pornire. Sfat: cu muzica pornită prinzi ritmul mai ușor.':`Se deblochează la ${REVO_COST} 💿 de cheltuit (ai ${avail}).`);
-  $('rowRhythm').hidden=!S.salam; set($('setRhythm'),S.rhythm?'Pornit':'Oprit');
+  set($('revoNote'),S.salam?L('🍖 Revoluția e în desfășurare! Modul ritm se poate opri din ⚙️ Setări.','🍖 The revolution is on! Rhythm mode can be switched off in ⚙️ Settings.')
+    :revoOk?L('Gata de pornire. Sfat: cu muzica pornită prinzi ritmul mai ușor.','Ready to start. Tip: the beat is easier to catch with the music on.'):L(`Se deblochează la ${REVO_COST} 💿 de cheltuit (ai ${avail}).`,`Unlocks with ${REVO_COST} 💿 to spend (you have ${avail}).`));
+  $('rowRhythm').hidden=!S.salam; set($('setRhythm'),S.rhythm?L('Pornit','On'):L('Oprit','Off'));
   document.body.classList.toggle('rhythm',rhythmOn());
   $('combo').hidden=!rhythmOn();
   if(rhythmOn()){ const h=`🍖 Combo <b>${combo}</b> · x${(1+Math.min(combo,40)*.1).toFixed(1)}${combo>=40?' MAX':''}`;
     if($('combo')._h!==h){ $('combo').innerHTML=h; $('combo')._h=h; } }
-  set($('hint'),touchUI?(rhythmOn()?'Cântă pe ritm: atinge microfonul când pulsează inelul.':'Atinge microfonul ca să cânți')
-    :rhythmOn()?'Cântă pe ritm: dă click (sau Space) când pulsează inelul.':'Apasă Space ca să cânți · B cumpără recomandarea');
+  set($('hint'),touchUI?(rhythmOn()?L('Cântă pe ritm: atinge microfonul când pulsează inelul.','Sing on the beat: tap the mic when the ring pulses.'):L('Atinge microfonul ca să cânți','Tap the mic to sing'))
+    :rhythmOn()?L('Cântă pe ritm: dă click (sau Space) când pulsează inelul.','Sing on the beat: click (or Space) when the ring pulses.'):L('Apasă Space ca să cânți · B cumpără recomandarea','Press Space to sing · B buys the best pick'));
   set($('bPrest'),pg>=1?'+'+pg:pAfford?String(pAfford):'');
 
   renderK();
   // rang
   let ci=0; ranks.forEach((x,i)=>{ if(S.total>=x[0]) ci=i; });
-  if(rankI>=0&&ci>rankI){ toast('🎖️ Rang nou: '+ranks[ci][1]); sfx.ach(); }
+  if(rankI>=0&&ci>rankI){ toast(L('🎖️ Rang nou: ','🎖️ New rank: ')+ranks[ci][1]); sfx.ach(); }
   rankI=ci;
   const nx=ranks[ci+1];
-  set($('rank'),ranks[ci][1]); set($('nextRank'),nx?'→ '+nx[1]:'Rang maxim!');
+  set($('rank'),ranks[ci][1]); set($('nextRank'),nx?'→ '+nx[1]:L('Rang maxim!','Top rank!'));
   $('rankfill').style.width=(nx?Math.min(100,(S.total-ranks[ci][0])/(nx[0]-ranks[ci][0])*100):100)+'%';
 
   // realizări
   let got=0;
   achs.forEach((a,i)=>{
-    if(!S.ach[i]&&a.c(S)){ S.ach[i]=1; newAch++; toast('🏆 Realizare: '+a.n); sfx.ach(); }
+    if(!S.ach[i]&&a.c(S)){ S.ach[i]=1; newAch++; toast(L('🏆 Realizare: ','🏆 Achievement: ')+a.n); sfx.ach(); }
     if(S.ach[i]) got++;
     R.ach[i].classList.toggle('on',!!S.ach[i]);
   });
-  set($('achCount'),`${got}/${achs.length} deblocate`);
+  set($('achCount'),`${got}/${achs.length} ${L('deblocate','unlocked')}`);
   $('achfill').style.width=(got/achs.length*100)+'%';
   set($('bAch'),newAch?String(newAch):'');
 }
@@ -1093,6 +1207,8 @@ const TRACKS=[
   lead:['5 . 8 . 10 . 8 7 8 . . . 5 . . .','4 . 5 . 7 . 5 4 1 . . . -2 . . .','-2 1 4 5 7 . 8 . 10 . 8 7 8 . 7 .','5 4 5 7 4 . 1 . 5 . . . . . . .'],
   root:[-19,-14,-21,-19], bass:{0:0,3:0,6:7,8:12,11:7,14:0}, kick:[0,2,8], tek:[6,12], fill:[10,14,15]},
 ];
+if(EN) ['A hijaz · ciftetelli','A hijaz · maqsum','A harmonic minor · baladi','D hijaz · malfuf','E hijaz · slow ciftetelli',
+  'A hijaz · club manea','A hijaz · hora','D harmonic minor · baladi'].forEach((m,i)=>TRACKS[i].mode=m);
 const M_LOOPS=4;                                      // de câte ori se repetă o piesă înainte de următoarea
 TRACKS.forEach(tr=>tr.L=tr.lead.map(b=>b.trim().split(/\s+/).map(x=>x==='.'?null:+x)));
 let mTrack=0; try{ mTrack=(+localStorage.getItem(KEY+'_track')||0)%TRACKS.length; }catch(e){}
@@ -1131,7 +1247,7 @@ function musicStep(t){
 function nextTrack(manual=true){
   mTrack=(mTrack+1)%TRACKS.length; mStep=0;
   try{ localStorage.setItem(KEY+'_track',mTrack); }catch(e){}
-  soundLabels(); if(manual&&musicOn) toast(`🎵 Acum cântă: ${TRACKS[mTrack].n}`);
+  soundLabels(); if(manual&&musicOn) toast(`🎵 ${L('Acum cântă','Now playing')}: ${TRACKS[mTrack].n}`);
 }
 function startMusic(){
   if(mTimer||!musicOn||!gestured) return;
@@ -1157,10 +1273,10 @@ function startMusic(){
 function stopMusic(){ clearInterval(mTimer); mTimer=null; mBeats=[]; }
 function soundLabels(){
   $('mute').textContent=muted?'🔇':'🔊'; $('mute').setAttribute('aria-pressed',String(!muted));
-  $('mute').title=muted?'Efecte sonore: oprite':'Efecte sonore: pornite';
-  $('music').setAttribute('aria-pressed',String(musicOn)); $('music').title=musicOn?`Muzică: pornită · ${TRACKS[mTrack].n}`:'Muzică: oprită';
+  $('mute').title=muted?L('Efecte sonore: oprite','Sound effects: off'):L('Efecte sonore: pornite','Sound effects: on');
+  $('music').setAttribute('aria-pressed',String(musicOn)); $('music').title=musicOn?`${L('Muzică: pornită','Music: on')} · ${TRACKS[mTrack].n}`:L('Muzică: oprită','Music: off');
   set($('trackName'),TRACKS[mTrack].n); set($('trackMode'),TRACKS[mTrack].mode);
-  $('setSfx').textContent=muted?'Oprite':'Pornite'; $('setMusic').textContent=musicOn?'Pornită':'Oprită';
+  $('setSfx').textContent=muted?L('Oprite','Off'):L('Pornite','On'); $('setMusic').textContent=musicOn?L('Pornită','On'):L('Oprită','Off');
 }
 function setMute(m){ muted=m; if(m) stopMusic(); else startMusic(); soundLabels();
   try{ localStorage.setItem(KEY+'_mute',m?'1':'0'); }catch(e){} }
@@ -1214,7 +1330,7 @@ $('mic').addEventListener('click',e=>{
   const b=$('mic'); b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),70);
   let x=e.clientX, y=e.clientY;
   if(!x&&!y){ const r=b.getBoundingClientRect(); x=r.left+r.width/2+(Math.random()-.5)*80; y=r.top+r.height/3; }
-  floatText(x,y,({perfect:'PERFECT! ',good:'Bine ',miss:'Pe lângă… '}[judge]||'')+'+'+fmt(g),judge);
+  floatText(x,y,({perfect:'PERFECT! ',good:L('Bine ','Good '),miss:L('Pe lângă… ','Off beat… ')}[judge]||'')+'+'+fmt(g),judge);
   if(S.clicks%25===0){ newFan(); rain(5); }
   refresh();
 });
@@ -1229,28 +1345,28 @@ addEventListener('keydown',e=>{
 // bara de jos pe telefon: apare când microfonul iese din ecran și cântă la fel ca microfonul
 $('dock').onclick=()=>{ $('mic').click(); };
 $('kick').onclick=()=>{ const was=kAsleep; kTouch(); kWake(); S.kTaps=(S.kTaps||0)+1;
-  if(was){ S.kWakes=(S.kWakes||0)+1; say(kStage>0?`M-am trezit! Bonusul de +${Math.round(kStage*K_BONUS*100)}% e iar pornit.`:'Mm? Cine… ah, tu ești. Hai la treabă!'); emote('😅',2200); sfx.good(); }
+  if(was){ S.kWakes=(S.kWakes||0)+1; say(kStage>0?L(`M-am trezit! Bonusul de +${Math.round(kStage*K_BONUS*100)}% e iar pornit.`,`I’m up! The +${Math.round(kStage*K_BONUS*100)}% bonus is back on.`):L('Mm? Cine… ah, tu ești. Hai la treabă!','Hm? Who… oh, it’s you. Back to work!')); emote('😅',2200); sfx.good(); }
   else { kQuip(); emote('😄',1800); } save(); refresh(); };
 setInterval(()=>{ if(!document.hidden&&!kAsleep&&!document.querySelector('dialog[open]')&&Math.random()<.6) kQuip(); },30000);
 // dacă nu mai dai click câteva zeci de secunde, Barosan moțăie
 // din când în când Barosan moțăie; până nu-l atingi, nu primești bonusul lui
 setInterval(()=>{ if(document.hidden||kAsleep||Date.now()<kNapAt) return;
   kAsleep=true; S.kSleep=(S.kSleep||0)+1; kFace(); sfx.miss();
-  say(kStage>0?`Zzz… Atinge-mă ca să-ți dau iar +${Math.round(kStage*K_BONUS*100)}%.`:'Zzz… atinge-mă să mă trezești.',6000); refresh(); },2000);
+  say(kStage>0?L(`Zzz… Atinge-mă ca să-ți dau iar +${Math.round(kStage*K_BONUS*100)}%.`,`Zzz… Tap me and I’ll give you +${Math.round(kStage*K_BONUS*100)}% again.`):L('Zzz… atinge-mă să mă trezești.','Zzz… tap me to wake me up.'),6000); refresh(); },2000);
 if('IntersectionObserver' in window) new IntersectionObserver(([en])=>document.body.classList.toggle('dock',!en.isIntersecting)).observe($('mic'));
 $('skip').onclick=e=>{ e.preventDefault(); document.querySelector('.tab[aria-selected="true"]').focus(); };
 function newFan(){ const f=$('fan'); f.style.opacity=0; setTimeout(()=>{ f.textContent=fans[Math.random()*fans.length|0]; f.style.opacity=1; },300); }
 
 function spawnBonus(){
-  const b=document.createElement('button'); b.id='bonus'; b.type='button'; b.textContent='🌯'; b.title='Shaorma de aur!'; b.setAttribute('aria-label','Shaorma de aur! Apasă repede');
+  const b=document.createElement('button'); b.id='bonus'; b.type='button'; b.textContent='🌯'; b.title=L('Shaorma de aur!','Golden shawarma!'); b.setAttribute('aria-label',L('Shaorma de aur! Apasă repede','Golden shawarma! Tap it quick'));
   b.style.left=(5+Math.random()*80)+'vw'; b.style.top=(18+Math.random()*60)+'vh';
   b.onclick=()=>{
-    S.bonuses++; b.remove(); sfx.cash(); say('Shaorma?! Dă-mi și mie o jumătate!'); emote('🤤',3000); S.kShaw=(S.kShaw||0)+1;
+    S.bonuses++; b.remove(); sfx.cash(); say(L('Shaorma?! Dă-mi și mie o jumătate!','Shawarma?! Give me half!')); emote('🤤',3000); S.kShaw=(S.kShaw||0)+1;
     if(Math.random()<.5){
       const gain=Math.max(100,perSec()*60+perClick()*30)*(1+0.2*lvl('bonus')); S.money+=gain; S.total+=gain;
-      toast('🌯 Shaorma de aur! Un fan a aruncat cu bani: +'+fmt(gain)+' lei!'); rain(25,['🌯','💶','💵','🪙']);
+      toast(L('🌯 Shaorma de aur! Un fan a aruncat cu bani: +','🌯 Golden shawarma! A fan threw money: +')+fmt(gain)+' lei!'); rain(25,['🌯','💶','💵','🪙']);
     } else {
-      const ev=bigEvents[Math.random()*bigEvents.length|0]; mult=ev.mult; multTimer=ev.dur; toast('🌯 Shaorma de aur! '+ev.t); rain(20,['🌯','💶','✨']);
+      const ev=bigEvents[Math.random()*bigEvents.length|0]; mult=ev.mult; multTimer=ev.dur; toast(L('🌯 Shaorma de aur! ','🌯 Golden shawarma! ')+ev.t); rain(20,['🌯','💶','✨']);
     }
     refresh();
   };
@@ -1284,9 +1400,17 @@ const events = [
   {em:'✉️', good:0, t:'Mirele a uitat plicul acasă! Pierzi 8% din bani.', run(){ S.money*=1-0.08*sev(); return soft(); }},
   {em:'📢', good:0, t:'Microfonul face feedback! Click-urile valorează jumătate timp de 12 secunde.', run(){ tm.weak=12*sev(); return soft(); }},
 ];
+if(EN) ['The bride threw the bouquet… of money!','A diaspora millionaire wants a dedication! Clicks x5 for 20 seconds.',
+  'You’re viral on TikTok! Income/sec x4 for 20 seconds.','The best man brought a crate of beer! Hype maxed out.',
+  'Special guest on stage! Everything is -30% for 25 seconds.','The neighbour is banging on the radiator! Hype down to zero.',
+  'Power cut! Passive income stops for 8 seconds.','Villa tax! You lose 5% of your money.','The godfather left a fat envelope on stage!',
+  'The big hora! Everyone’s dancing. Income x4 for 15 seconds, hype rising.','Free mici and beer for every guest! Hype maxed, clicks x5 for 10 seconds.',
+  'Your best man hit it big at the slots and is buying!','Surprise duet with a star! Clicks x5 and prices -30% for 15 seconds.',
+  'The lady from the 3rd floor called the building manager! Hype halved.','The groom left the envelope at home! You lose 8% of your money.',
+  'The mic is feeding back! Clicks are worth half for 12 seconds.'].forEach((t,i)=>{ if(events[i]) events[i].t=t; });
 // Asigurarea de petrecere (prestigiu): evenimentele rele sunt mai slabe
 const sev=()=>1-0.15*lvl('shield');
-const soft=()=>lvl('shield')>0?` 🛡️ Asigurarea a atenuat paguba cu ${Math.round((1-sev())*100)}%.`:'';
+const soft=()=>lvl('shield')>0?L(` 🛡️ Asigurarea a atenuat paguba cu ${Math.round((1-sev())*100)}%.`,` 🛡️ Insurance softened the damage by ${Math.round((1-sev())*100)}%.`):'';
 let evtTimer;
 function fireEvent(force){
   const pool=events.filter(e=>e.good||S.total>5000);
@@ -1298,7 +1422,7 @@ function fireEvent(force){
   el.innerHTML=`<span class="em">${ev.em}</span>${ev.t}${extra}`;
   clearTimeout(evtTimer); evtTimer=setTimeout(()=>el.classList.remove('show'),5500);
   ev.good ? sfx.good() : sfx.bad();
-  if(ev.good){ emote('😄',3000); } else { emote('😱',3200); say(['Vai de mine!','Nu e bine, nu e bine…','Șefu’, avem o problemă!'][Math.random()*3|0]); }
+  if(ev.good){ emote('😄',3000); } else { emote('😱',3200); say((EN?['Oh no!','Not good, not good…','Boss, we have a problem!']:['Vai de mine!','Nu e bine, nu e bine…','Șefu’, avem o problemă!'])[Math.random()*3|0]); }
   if(ev.good) rain(10,['⭐','💶','🎉']);
   refresh();
 }
@@ -1309,10 +1433,10 @@ function updFx(){
   const p=[];
   if(multTimer>0) p.push(['gold',`💸 Bonus x${mult} · ${Math.ceil(multTimer)}s`]);
   if(tm.click>0) p.push(['',`🇮🇹 Click x5 · ${Math.ceil(tm.click)}s`]);
-  if(tm.cps>0) p.push(['',`📱 Venit x4 · ${Math.ceil(tm.cps)}s`]);
-  if(tm.disc>0) p.push(['',`⭐ Prețuri -30% · ${Math.ceil(tm.disc)}s`]);
-  if(tm.out>0) p.push(['bad',`🔌 Fără curent · ${Math.ceil(tm.out)}s`]);
-  if(tm.weak>0) p.push(['bad',`🎤 Feedback · click x0,5 · ${Math.ceil(tm.weak)}s`]);
+  if(tm.cps>0) p.push(['',`📱 ${L('Venit','Income')} x4 · ${Math.ceil(tm.cps)}s`]);
+  if(tm.disc>0) p.push(['',`⭐ ${L('Prețuri','Prices')} -30% · ${Math.ceil(tm.disc)}s`]);
+  if(tm.out>0) p.push(['bad',`🔌 ${L('Fără curent','Power cut')} · ${Math.ceil(tm.out)}s`]);
+  if(tm.weak>0) p.push(['bad',`🎤 Feedback · click x${L('0,5','0.5')} · ${Math.ceil(tm.weak)}s`]);
   const k=JSON.stringify(p); if(k===fxKey) return; fxKey=k;
   $('fx').innerHTML=p.map(([c,t])=>`<span class="chip ${c}">${t}</span>`).join('');
 }
@@ -1321,7 +1445,7 @@ function tick(now){
   const g=(perSec()+perClick()*0.5*lvl('auto'))*dt; S.money+=g; S.total+=g;
   hype=Math.max(0,hype-dt*18*(1-0.12*lvl('hype')));
   for(const k in tm) if(tm[k]>0) tm[k]=Math.max(0,tm[k]-dt);
-  if(multTimer>0){ multTimer-=dt; if(multTimer<=0){ mult=1; toast('Bonusul s-a terminat.'); } }
+  if(multTimer>0){ multTimer-=dt; if(multTimer<=0){ mult=1; toast(L('Bonusul s-a terminat.','The bonus is over.')); } }
   // ritm: ceas propriu (muzica oprită) sau beat-urile programate de muzică; inelul pulsează pe beat
   const per=60/(118+hype*.25); let pulse=false;
   beatPh+=dt/per;
@@ -1334,7 +1458,7 @@ function tick(now){
   document.documentElement.style.setProperty('--h',(hype/100).toFixed(2));
   $('hypebar').style.width=hype+'%';
   $('hypebar').parentNode.setAttribute('aria-valuenow',Math.round(hype));
-  set($('hypelbl'), hype>70?'🔥 HYPE MAXIM! Click-uri +'+Math.round(hype)+'%' : hype>30?'Se încinge atmosfera! +'+Math.round(hype)+'%' : 'Dă click rapid!');
+  set($('hypelbl'), hype>70?L('🔥 HYPE MAXIM! Click-uri +','🔥 MAX HYPE! Clicks +')+Math.round(hype)+'%' : hype>30?L('Se încinge atmosfera! +','The party’s heating up! +')+Math.round(hype)+'%' : L('Dă click rapid!','Click fast!'));
   refresh();
   requestAnimationFrame(tick);
 }
@@ -1348,17 +1472,19 @@ function buyUp(u){
 function buyP(p){
   const c=pcost(p);
   if(lvl(p.id)>=p.max || S.disc-S.spent<c){ sfx.no(); return; }
-  S.spent+=c; S.pu[p.id]=lvl(p.id)+1; sfx.buy(); toast(`${p.ic} ${p.name} — nivel ${lvl(p.id)}`); refresh(); save();
+  S.spent+=c; S.pu[p.id]=lvl(p.id)+1; sfx.buy(); toast(`${p.ic} ${p.name} — ${L('nivel','level')} ${lvl(p.id)}`); refresh(); save();
 }
 $('prestBtn').onclick=async()=>{
   const g=discGain(); if(g<1) return;
-  const ok=await ask('💿 Lansezi un album nou?',
-    `<p>Primești <b>+${g} disc${g>1?'uri':''} de platină</b>, adică <b>+${g*10}%</b> permanent la tot venitul.</p>
-     <p class="muted">Banii și cumpărăturile din magazin se resetează. Discurile, upgrade-urile permanente și realizările rămân.</p>`,'Lansează albumul');
+  const ok=await ask(L('💿 Lansezi un album nou?','💿 Release a new album?'),
+    L(`<p>Primești <b>+${g} disc${g>1?'uri':''} de platină</b>, adică <b>+${g*10}%</b> permanent la tot venitul.</p>
+     <p class="muted">Banii și cumpărăturile din magazin se resetează. Discurile, upgrade-urile permanente și realizările rămân.</p>`,
+     `<p>You get <b>+${g} platinum disc${g>1?'s':''}</b>, that is <b>+${g*10}%</b> on all income, permanently.</p>
+     <p class="muted">Money and shop purchases reset. Discs, permanent upgrades and achievements stay.</p>`),L('Lansează albumul','Release the album'));
   if(!ok) return;
   S.disc+=g; S.resets++; S.base=S.total; S.money=startMoney(); S.own={}; S.up={};
   hype=0; mult=1; multTimer=0; combo=0;
-  sfx.prestige(); emote('🥳',3500); rain(40,['💿','⭐','💶','🏆']); toast(`💿 Album lansat! Ai acum ${S.disc} discuri de platină (x${discMult().toFixed(1)})`);
+  sfx.prestige(); emote('🥳',3500); rain(40,['💿','⭐','💶','🏆']); toast(L(`💿 Album lansat! Ai acum ${S.disc} discuri de platină (x${discMult().toFixed(1)})`,`💿 Album released! You now have ${S.disc} platinum discs (x${discMult().toFixed(1)})`));
   save(); refresh();
 };
 // click pe logo: reflexia trece din nou, mai repede
@@ -1366,44 +1492,51 @@ $('logo').onclick=()=>{ const l=$('logo'); l.classList.remove('flash'); void l.o
   tone(1568,.1,'sine',.07); tone(2093,.18,'sine',.07,1,.08); setTimeout(()=>l.classList.remove('flash'),1000); };
 $('raceBuy').onclick=async()=>{
   if(S.bmwRace||S.disc-S.spent<RACE_COST){ sfx.no(); return; }
-  const ok=await ask('🏁 Deschizi cursele cu BMW-ul?',
-    `<p>Apare o pistă sub microfon: <b>mizezi lei, ocolești traficul 30 de secunde și iei x1,8</b>. Bușești, pierzi miza.</p>
-     <p class="muted">Costă ${RACE_COST} 💿. Câștigurile din curse nu se numără la rang și la discuri de platină.</p>`,'Deschide cursele');
+  const ok=await ask(L('🏁 Deschizi cursele cu BMW-ul?','🏁 Open the BMW races?'),
+    L(`<p>Apare o pistă sub microfon: <b>mizezi lei, ocolești traficul 30 de secunde și iei x1,8</b>. Bușești, pierzi miza.</p>
+     <p class="muted">Costă ${RACE_COST} 💿. Câștigurile din curse nu se numără la rang și la discuri de platină.</p>`,
+     `<p>A track appears under the mic: <b>bet lei, dodge traffic for 30 seconds and take x1.8</b>. Crash, and you lose the bet.</p>
+     <p class="muted">Costs ${RACE_COST} 💿. Race winnings don't count toward ranks or platinum discs.</p>`),L('Deschide cursele','Open the races'));
   if(!ok) return;
-  S.spent+=RACE_COST; S.bmwRace=1; sfx.prestige(); rain(25,['🏁','🚗','💶','💰']); toast('🏁 Pista a apărut sub microfon!');
-  emote('🤩',3000); say('Eu stau în dreapta și dau manele la maxim!'); save(); refresh();
+  S.spent+=RACE_COST; S.bmwRace=1; sfx.prestige(); rain(25,['🏁','🚗','💶','💰']); toast(L('🏁 Pista a apărut sub microfon!','🏁 The track appeared under the mic!'));
+  emote('🤩',3000); say(L('Eu stau în dreapta și dau manele la maxim!','I’ll ride shotgun with the manele at full blast!')); save(); refresh();
 };
 $('pacaBuy').onclick=async()=>{
   if(S.paca||S.disc-S.spent<PACA_COST){ sfx.no(); return; }
-  const ok=await ask('🎰 Deschizi păcănelele?',
-    `<p>Apare un aparat sub microfon: <b>mizezi lei și poți câștiga (sau pierde) enorm</b>.</p>
-     <p class="muted">Costă ${PACA_COST} 💿. Câștigurile de la păcănele nu se numără la rang și la discuri de platină.</p>`,'Deschide păcănelele');
+  const ok=await ask(L('🎰 Deschizi păcănelele?','🎰 Open the slots?'),
+    L(`<p>Apare un aparat sub microfon: <b>mizezi lei și poți câștiga (sau pierde) enorm</b>.</p>
+     <p class="muted">Costă ${PACA_COST} 💿. Câștigurile de la păcănele nu se numără la rang și la discuri de platină.</p>`,
+     `<p>A machine appears under the mic: <b>bet lei and win (or lose) big</b>.</p>
+     <p class="muted">Costs ${PACA_COST} 💿. Slot winnings don't count toward ranks or platinum discs.</p>`),L('Deschide păcănelele','Open the slots'));
   if(!ok) return;
-  S.spent+=PACA_COST; S.paca=1; sfx.prestige(); rain(25,['🎰','💶','⭐','🍒']); toast('🎰 Păcănelele au apărut sub microfon!');
-  emote('🤩',3000); say('Eu mă ocup de paza, tu de noroc!'); save(); refresh();
+  S.spent+=PACA_COST; S.paca=1; sfx.prestige(); rain(25,['🎰','💶','⭐','🍒']); toast(L('🎰 Păcănelele au apărut sub microfon!','🎰 The slots appeared under the mic!'));
+  emote('🤩',3000); say(L('Eu mă ocup de paza, tu de noroc!','I’ll handle security, you handle the luck!')); save(); refresh();
 };
 $('revoBtn').onclick=async()=>{
   if(S.salam||S.disc-S.spent<REVO_COST){ sfx.no(); return; }
-  const ok=await ask('🍖 Pornești Revoluția Salamului?',
-    `<p>Jocul se schimbă: de acum <b>cânți pe ritm</b>. Click-urile valorează x3, iar loviturile perfecte pe beat cresc un combo de până la x5.</p>
+  const ok=await ask(L('🍖 Pornești Revoluția Salamului?','🍖 Start the Salami Revolution?'),
+    L(`<p>Jocul se schimbă: de acum <b>cânți pe ritm</b>. Click-urile valorează x3, iar loviturile perfecte pe beat cresc un combo de până la x5.</p>
      <p>Click-urile pe lângă ritm valorează doar jumătate. Venitul pasiv crește cu +50%, permanent.</p>
-     <p class="muted">Costă ${REVO_COST} 💿. Modul ritm se poate opri oricând din ⚙️ Setări.</p>`,'Să înceapă revoluția!');
+     <p class="muted">Costă ${REVO_COST} 💿. Modul ritm se poate opri oricând din ⚙️ Setări.</p>`,
+     `<p>The game changes: from now on <b>you sing on the beat</b>. Clicks are worth x3, and perfect hits on the beat build a combo of up to x5.</p>
+     <p>Clicks off the beat are worth only half. Passive income goes up +50%, permanently.</p>
+     <p class="muted">Costs ${REVO_COST} 💿. Rhythm mode can be switched off any time in ⚙️ Settings.</p>`),L('Să înceapă revoluția!','Let the revolution begin!'));
   if(!ok) return;
   S.spent+=REVO_COST; S.salam=1; S.rhythm=1; combo=0;
   document.body.classList.add('salam'); sfx.prestige(); rain(40,['🍖','🎤','💶','🎶']);
   const el=$('evt'); el.className='show';
-  el.innerHTML='<span class="em">🍖</span>REVOLUȚIA SALAMULUI A ÎNCEPUT! Cântă pe ritm: urmărește inelul care pulsează.';
+  el.innerHTML='<span class="em">🍖</span>'+L('REVOLUȚIA SALAMULUI A ÎNCEPUT! Cântă pe ritm: urmărește inelul care pulsează.','THE SALAMI REVOLUTION HAS BEGUN! Sing on the beat: follow the pulsing ring.');
   clearTimeout(evtTimer); evtTimer=setTimeout(()=>el.classList.remove('show'),6500);
-  if(!musicOn) setTimeout(()=>toast('🎵 Sfat: pornește muzica, prinzi ritmul mai ușor.'),1500);
+  if(!musicOn) setTimeout(()=>toast(L('🎵 Sfat: pornește muzica, prinzi ritmul mai ușor.','🎵 Tip: turn the music on, the beat is easier to catch.')),1500);
   save(); refresh();
 };
 $('setRhythm').onclick=()=>{ S.rhythm=S.rhythm?0:1; combo=0; refresh(); save(); };
 // setări + statistici
 $('settingsBtn').onclick=()=>{
-  const st=[['Lei câștigați în total',fmt(S.total)],['Lei câștigați în runda asta',fmt(Math.max(0,S.total-S.base))],['Click-uri',S.clicks.toLocaleString('ro-RO')],
-    ['Shaorme de aur 🌯 prinse',S.bonuses],['Întâmplări la petrecere',S.events],['Albume lansate',S.resets],['Discuri de platină',S.disc],
-    ['Barosan: bonus la venit','+'+Math.round(kStageOf(S.total)*K_BONUS*100)+'%'+(kAsleep?' (doarme, oprit)':'')],['Barosan trezit',S.kWakes||0],['Discuții cu Barosan',S.kTaps||0],['Învârtiri la păcănele 🎰',S.spins||0],['Curse cu BMW-ul 🏁',(S.races||0)+' ('+(S.raceWins||0)+' terminate)'],['Plicuri 💰 strânse din curse',S.raceCoins||0],['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
-  if(S.salam) st.push(['Cel mai bun combo pe ritm 🍖',S.bestCombo||0]);
+  const st=[[L('Lei câștigați în total','Total lei earned'),fmt(S.total)],[L('Lei câștigați în runda asta','Lei earned this round'),fmt(Math.max(0,S.total-S.base))],[L('Click-uri','Clicks'),S.clicks.toLocaleString(NUMLOC)],
+    [L('Shaorme de aur 🌯 prinse','Golden shawarmas 🌯 caught'),S.bonuses],[L('Întâmplări la petrecere','Party incidents'),S.events],[L('Albume lansate','Albums released'),S.resets],[L('Discuri de platină','Platinum discs'),S.disc],
+    [L('Barosan: bonus la venit','Barosan: income bonus'),'+'+Math.round(kStageOf(S.total)*K_BONUS*100)+'%'+(kAsleep?L(' (doarme, oprit)',' (asleep, off)'):'')],[L('Barosan trezit','Times Barosan was woken'),S.kWakes||0],[L('Discuții cu Barosan','Chats with Barosan'),S.kTaps||0],[L('Învârtiri la păcănele 🎰','Slot spins 🎰'),S.spins||0],[L('Curse cu BMW-ul 🏁','BMW races 🏁'),(S.races||0)+' ('+(S.raceWins||0)+L(' terminate',' finished')+')'],[L('Plicuri 💰 strânse din curse','Envelopes 💰 collected in races'),S.raceCoins||0],[L('Realizări','Achievements'),Object.keys(S.ach).length+'/'+achs.length]];
+  if(S.salam) st.push([L('Cel mai bun combo pe ritm 🍖','Best rhythm combo 🍖'),S.bestCombo||0]);
   $('statsList').innerHTML=st.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('settings').showModal();
 };
@@ -1421,7 +1554,7 @@ function pUpd(){
 }
 function pMsg(t,cls=''){ const m=$('pMsg'); m.textContent=t; m.className='pmsg '+cls; }
 $('pTable').innerHTML=SLOTS.map(x=>`<li><span>${x[0]}${x[0]}${x[0]}</span><b>x${x[2]}</b></li>`).join('');
-pMsg('Trei la fel câștigi mult. Două la fel te scot în câștig. Altfel, pa banii.');
+pMsg(L('Trei la fel câștigi mult. Două la fel te scot în câștig. Altfel, pa banii.','Three of a kind wins big. A pair gets you ahead. Otherwise, bye-bye money.'));
 $('paca').addEventListener('toggle',()=>{ if($('paca').open) pUpd(); });
 pUpd();
 $('pBets').onclick=e=>{ const b=e.target.closest('button'); if(!b||pBusy) return; pPct=+b.dataset.p;
@@ -1431,7 +1564,7 @@ $('pSpin').onclick=()=>{
   const allIn=pPct>=1; pBusy=true; S.money-=bet; S.spins=(S.spins||0)+1;
   const res=[slotPick(),slotPick(),slotPick()], reels=[0,1,2].map(i=>$('r'+i));
   reels.forEach(r=>{ r.classList.remove('win'); r.classList.add('spin'); });
-  pMsg(allIn?'Totul pe roșu… 🔥':'Se învârte…'); pUpd(); refresh();
+  pMsg(allIn?L('Totul pe roșu… 🔥','All on red… 🔥'):L('Se învârte…','Spinning…')); pUpd(); refresh();
   const tick=setInterval(()=>reels.forEach(r=>{ if(r.classList.contains('spin')) r.textContent=slotPick()[0]; }),75);
   reels.forEach((r,i)=>setTimeout(()=>{ r.classList.remove('spin'); r.textContent=res[i][0]; sfx.click();
     if(i===2){ clearInterval(tick); pDone(res,bet,allIn,reels); } },700+i*450));
@@ -1446,18 +1579,18 @@ function pDone(res,bet,allIn,reels){
   if(pay===0&&allIn) S.allinLost=(S.allinLost||0)+1;
   if(three) reels.forEach(r=>r.classList.add('win')); else if(pair){ const m=sy.find((x,i)=>sy.indexOf(x)!==i||sy.lastIndexOf(x)!==i); reels.forEach((r,i)=>{ if(sy[i]===m) r.classList.add('win'); }); }
   if(three){
-    pMsg(sy[0]==='🎤'?`JACKPOT! 🎤🎤🎤 +${fmt(net)} lei!`:`Trei la fel! +${fmt(net)} lei (x${res[0][2]})`,'w');
+    pMsg(sy[0]==='🎤'?`JACKPOT! 🎤🎤🎤 +${fmt(net)} lei!`:`${L('Trei la fel','Three of a kind')}! +${fmt(net)} lei (x${res[0][2]})`,'w');
     if(res[0][2]>=20){ sfx.prestige(); rain(25,['💶','🎰','⭐','💸']); } else sfx.cash();
-    emote(res[0][2]>=20?'🤩':'😄',3200); if(res[0][2]>=20) say('Ai prins norocul, șefu’!');
-  } else if(pair){ pMsg(`Două la fel: +${fmt(net)} lei`,'w'); sfx.good(); emote('😏',2400); }
-  else { pMsg(allIn?`Ai pierdut TOT: -${fmt(bet)} lei. Barosan nu te cunoaște.`:`Nimic. -${fmt(bet)} lei`,'l'); sfx.bad(); emote('😱',3000);
-    if(allIn||bet>=S.money*.5) say('Vai, banii noștri!'); }
+    emote(res[0][2]>=20?'🤩':'😄',3200); if(res[0][2]>=20) say(L('Ai prins norocul, șefu’!','Lady Luck is on your side, boss!'));
+  } else if(pair){ pMsg(`${L('Două la fel','A pair')}: +${fmt(net)} lei`,'w'); sfx.good(); emote('😏',2400); }
+  else { pMsg(allIn?L(`Ai pierdut TOT: -${fmt(bet)} lei. Barosan nu te cunoaște.`,`You lost EVERYTHING: -${fmt(bet)} lei. Barosan doesn’t know you.`):`${L('Nimic','Nothing')}. -${fmt(bet)} lei`,'l'); sfx.bad(); emote('😱',3000);
+    if(allIn||bet>=S.money*.5) say(L('Vai, banii noștri!','Oh no, our money!')); }
   pBusy=false; save(); refresh(); pUpd();
 }
 // ---------- Cursa cu BMW-ul (minijoc pe 3 benzi) ----------
 // Rezisti 30 s: x1,8 din miză. Fiecare plic 💰 adaugă 5% din miză, chiar dacă bușești.
 const R_WIN_X=1.8, R_COIN_X=.05;
-const RACE={dur:30,run:false,lane:1,cx:0,t:0,speed:0,objs:[],spawn:0,coins:0,bet:0,allIn:false,last:0,off:0,msg:'Apasă „Pornește cursa!”'};
+const RACE={dur:30,run:false,lane:1,cx:0,t:0,speed:0,objs:[],spawn:0,coins:0,bet:0,allIn:false,last:0,off:0,msg:L('Apasă „Pornește cursa!”','Press “Start the race!”')};
 const R_TRAFFIC=['🚕','🚌','🚚','🚜','🚓','🐄'];
 let rPct=.1, RC=null;
 const rBetOf=()=>rPct>=1?Math.floor(S.money):Math.max(1,Math.floor(S.money*rPct));
@@ -1516,7 +1649,7 @@ function rStart(){
   if(!rSize()) return;
   S.money-=bet; S.races=(S.races||0)+1;
   Object.assign(RACE,{run:true,lane:1,cx:laneX(1),t:0,objs:[],spawn:.6,coins:0,bet,allIn:rPct>=1,last:0});
-  pMsgR(RACE.allIn?'Totul pe o cursă… 🔥 Nu buși mașina!':'Ține-te pe drum!'); sfx.buy(); rUpd(); refresh();
+  pMsgR(RACE.allIn?L('Totul pe o cursă… 🔥 Nu buși mașina!','Everything on one race… 🔥 Don’t crash!'):L('Ține-te pe drum!','Stay on the road!')); sfx.buy(); rUpd(); refresh();
   $('raceCv').focus({preventScroll:true}); requestAnimationFrame(rLoop);
 }
 function pMsgR(t,cls=''){ const m=$('rMsg'); m.textContent=t; m.className='pmsg '+cls; }
@@ -1533,10 +1666,10 @@ function rEnd(win,hit){
   if(net>(S.raceBest||0)) S.raceBest=net;
   if(RACE.coins>(S.raceBestCoins||0)) S.raceBestCoins=RACE.coins;
   const sign=net>=0?'+':'-';
-  if(win){ RACE.msg=`🏁 Ai terminat! ${sign}${fmt(Math.abs(net))} lei`; pMsgR(`Ai terminat cursa cu ${RACE.coins} 💰: ${sign}${fmt(Math.abs(net))} lei`,'w');
-    sfx.prestige(); rain(20,['🏁','💶','💰']); emote('🤩',3200); say('Așa se conduce un BMW!'); }
-  else { RACE.msg=`💥 Bușit! ${sign}${fmt(Math.abs(net))} lei`; pMsgR(`Ai bușit mașina după ${Math.floor(RACE.t)}s. ${RACE.coins} 💰 strânse: ${sign}${fmt(Math.abs(net))} lei`,net>=0?'w':'l');
-    sfx.bad(); emote('😱',3200); say(RACE.allIn?'Mașina era pe credit, șefu’!':'Iar la tinichigiu…'); }
+  if(win){ RACE.msg=`🏁 ${L('Ai terminat!','Finished!')} ${sign}${fmt(Math.abs(net))} lei`; pMsgR(L(`Ai terminat cursa cu ${RACE.coins} 💰: ${sign}${fmt(Math.abs(net))} lei`,`You finished the race with ${RACE.coins} 💰: ${sign}${fmt(Math.abs(net))} lei`),'w');
+    sfx.prestige(); rain(20,['🏁','💶','💰']); emote('🤩',3200); say(L('Așa se conduce un BMW!','That’s how you drive a BMW!')); }
+  else { RACE.msg=`💥 ${L('Bușit!','Crashed!')} ${sign}${fmt(Math.abs(net))} lei`; pMsgR(L(`Ai bușit mașina după ${Math.floor(RACE.t)}s. ${RACE.coins} 💰 strânse: ${sign}${fmt(Math.abs(net))} lei`,`You crashed after ${Math.floor(RACE.t)}s. ${RACE.coins} 💰 collected: ${sign}${fmt(Math.abs(net))} lei`),net>=0?'w':'l');
+    sfx.bad(); emote('😱',3200); say(RACE.allIn?L('Mașina era pe credit, șefu’!','That car was on credit, boss!'):L('Iar la tinichigiu…','Back to the body shop…')); }
   rDraw(); save(); refresh(); rUpd();
 }
 $('rStart').onclick=rStart;
@@ -1556,29 +1689,42 @@ function demoMoney(v){ S.money+=v; S.total+=v; refresh(); }
 const DEMO_ACT={
   m3:()=>demoMoney(1e3), m6:()=>demoMoney(1e6), m9:()=>demoMoney(1e9), m12:()=>demoMoney(1e12),
   disc5:()=>{ S.disc+=5; refresh(); }, disc50:()=>{ S.disc+=50; refresh(); },
-  unlock:()=>{ S.salam=1; S.rhythm=1; S.paca=1; S.bmwRace=1; document.body.classList.add('salam'); toast('🛠️ Revoluția, păcănelele și cursele sunt deblocate'); refresh(); },
-  krank:()=>{ const k=kStageOf(S.total); if(k>=KS.length-1){ toast('🛠️ Barosan e deja la rangul maxim'); return; } demoMoney(KS[k+1][0]-S.total+1); },
-  ksleep:()=>{ if(kAsleep) return; kAsleep=true; S.kSleep=(S.kSleep||0)+1; kFace(); say('Zzz… atinge-mă să mă trezești.',5000); refresh(); },
+  unlock:()=>{ S.salam=1; S.rhythm=1; S.paca=1; S.bmwRace=1; document.body.classList.add('salam'); toast(L('🛠️ Revoluția, păcănelele și cursele sunt deblocate','🛠️ The revolution, slots and races are unlocked')); refresh(); },
+  krank:()=>{ const k=kStageOf(S.total); if(k>=KS.length-1){ toast(L('🛠️ Barosan e deja la rangul maxim','🛠️ Barosan is already at the top rank')); return; } demoMoney(KS[k+1][0]-S.total+1); },
+  ksleep:()=>{ if(kAsleep) return; kAsleep=true; S.kSleep=(S.kSleep||0)+1; kFace(); say(L('Zzz… atinge-mă să mă trezești.','Zzz… tap me to wake me up.'),5000); refresh(); },
   kwake:()=>{ if(kAsleep) $('kick').click(); },
   shaw:()=>spawnBonus(),
   evg:()=>{ const g=events.map((e,i)=>e.good?i:-1).filter(i=>i>=0); fireEvent(g[Math.random()*g.length|0]); },
   evb:()=>{ const b=events.map((e,i)=>e.good?-1:i).filter(i=>i>=0); fireEvent(b[Math.random()*b.length|0]); },
   hype:()=>{ hype=100; },
-  hour:()=>{ const v=perSec()*3600; if(v<1){ toast('🛠️ Încă n-ai venit pasiv: cumpără ceva din magazin'); return; } demoMoney(v); toast(`🛠️ +1 oră: ${fmt(v)} lei`); },
+  hour:()=>{ const v=perSec()*3600; if(v<1){ toast(L('🛠️ Încă n-ai venit pasiv: cumpără ceva din magazin','🛠️ No passive income yet: buy something in the shop')); return; } demoMoney(v); toast(`🛠️ +1 ${L('oră','hour')}: ${fmt(v)} lei`); },
   track:()=>nextTrack(true),
-  ach:()=>{ achs.forEach((_,i)=>S.ach[i]=1); refresh(); toast(`🛠️ Toate cele ${achs.length} realizări deblocate`); },
-  reset:async()=>{ if(!await ask('Resetezi salvarea demo?','<p>Doar salvarea demo se șterge. Progresul tău real rămâne neatins.</p>','Resetează demo',true)) return;
+  ach:()=>{ achs.forEach((_,i)=>S.ach[i]=1); refresh(); toast(L(`🛠️ Toate cele ${achs.length} realizări deblocate`,`🛠️ All ${achs.length} achievements unlocked`)); },
+  reset:async()=>{ if(!await ask(L('Resetezi salvarea demo?','Reset the demo save?'),L('<p>Doar salvarea demo se șterge. Progresul tău real rămâne neatins.</p>','<p>Only the demo save is deleted. Your real progress stays untouched.</p>'),L('Resetează demo','Reset demo'),true)) return;
     try{ localStorage.removeItem(SKEY); }catch(e){} removeEventListener('beforeunload',save); location.reload(); },
-  exit:()=>{ save(); location.href=location.pathname; },
+  exit:()=>{ save(); const q=new URLSearchParams(location.search); q.delete('demo'); const qs=q.toString(); location.href=location.pathname+(qs?'?'+qs:''); },
 };
 if(DEMO){
   $('demo').hidden=false;
   $('logo').insertAdjacentHTML('beforeend','<span class="demotag">DEMO</span>');
   $('demo').addEventListener('click',e=>{ const b=e.target.closest('button[data-d]'); if(!b) return; DEMO_ACT[b.dataset.d](); save(); });
 }
-$('demoToggle').textContent=DEMO?'Ieși':'Pornește';
-$('demoHint').textContent=DEMO?'(ești în demo: salvarea reală e neatinsă)':'(pentru prezentări, cu salvare separată)';
-$('demoToggle').onclick=()=>{ save(); location.href=location.pathname+(DEMO?'':'?demo'); };
+$('demoToggle').textContent=DEMO?L('Ieși','Leave'):L('Pornește','Start');
+$('demoHint').textContent=DEMO?L('(ești în demo: salvarea reală e neatinsă)','(you’re in the demo: your real save is untouched)'):L('(pentru prezentări, cu salvare separată)','(for presentations, with a separate save)');
+$('demoToggle').onclick=()=>{ save(); const q=new URLSearchParams(location.search); DEMO?q.delete('demo'):q.set('demo',''); const qs=q.toString().replace('demo=','demo'); location.href=location.pathname+(qs?'?'+qs:''); };
+// ---------- Schimbarea limbii ----------
+function switchLang(){
+  const to=EN?'ro':'en'; let stored=false;
+  try{ localStorage.setItem(KEY+'_lang',to); stored=true; }catch(e){}
+  save(); removeEventListener('beforeunload',save);
+  const q=new URLSearchParams(location.search); q.delete('lang'); if(!stored) q.set('lang',to);
+  const qs=q.toString(); location.href=location.pathname+(qs?'?'+qs:'');
+}
+$('langBtn').textContent=EN?'RO':'EN';
+$('langBtn').title=EN?'Schimbă în română':'Switch to English';
+$('langBtn').setAttribute('aria-label',$('langBtn').title);
+$('setLang').textContent=EN?'English → Română':'Română → English';
+$('langBtn').onclick=$('setLang').onclick=switchLang;
 // ---------- Salvare CSV (cheie,valoare) ----------
 function csvExport(){
   save();
@@ -1589,7 +1735,7 @@ function csvExport(){
   const a=document.createElement('a'), d=new Date();
   a.href=URL.createObjectURL(blob); a.download=`cu-numar-salvare-${d.toISOString().slice(0,10)}.csv`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  toast('💾 Salvarea a fost descărcată ca CSV');
+  toast(L('💾 Salvarea a fost descărcată ca CSV','💾 Your save was downloaded as a CSV'));
 }
 // întoarce o stare nouă sau null dacă fișierul nu arată a salvare de-a noastră
 function csvParse(text){
@@ -1610,15 +1756,17 @@ $('csvIn').onclick=()=>$('csvFile').click();
 $('csvFile').onchange=async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   let N=null; try{ N=f.size<2e6?csvParse(await f.text()):null; }catch(err){}
-  if(!N){ toast('⚠️ Fișierul nu pare o salvare Cu număr'); return; }
-  const ok=await ask('Încarci salvarea din fișier?',
-    `<p>Fișierul conține <b>${fmt(N.total)} lei</b> câștigați în total, <b>${N.disc}</b> discuri de platină și <b>${Object.keys(N.ach).length}</b> realizări.</p>
-     <p class="muted">Progresul de acum este înlocuit. Dacă vrei să-l păstrezi, exportă-l întâi.</p>`,'Încarcă salvarea');
+  if(!N){ toast(L('⚠️ Fișierul nu pare o salvare Cu număr','⚠️ That file doesn’t look like a Cu număr save')); return; }
+  const ok=await ask(L('Încarci salvarea din fișier?','Load the save from this file?'),
+    L(`<p>Fișierul conține <b>${fmt(N.total)} lei</b> câștigați în total, <b>${N.disc}</b> discuri de platină și <b>${Object.keys(N.ach).length}</b> realizări.</p>
+     <p class="muted">Progresul de acum este înlocuit. Dacă vrei să-l păstrezi, exportă-l întâi.</p>`,
+     `<p>The file holds <b>${fmt(N.total)} lei</b> earned in total, <b>${N.disc}</b> platinum discs and <b>${Object.keys(N.ach).length}</b> achievements.</p>
+     <p class="muted">Your current progress gets replaced. To keep it, export it first.</p>`),L('Încarcă salvarea','Load the save'));
   if(!ok) return;
   S=N; save(); removeEventListener('beforeunload',save); location.reload();
 };
 $('reset').onclick=async()=>{
-  const ok=await ask('Ștergi tot progresul?','<p>Banii, discurile, upgrade-urile și realizările dispar definitiv. Nu se poate anula.</p>','Da, șterge tot',true);
+  const ok=await ask(L('Ștergi tot progresul?','Delete all progress?'),L('<p>Banii, discurile, upgrade-urile și realizările dispar definitiv. Nu se poate anula.</p>','<p>Money, discs, upgrades and achievements are gone for good. This can’t be undone.</p>'),L('Da, șterge tot','Yes, delete everything'),true);
   if(!ok) return;
   try{ localStorage.removeItem(SKEY); }catch(e){}
   removeEventListener('beforeunload',save); location.reload();
@@ -1628,7 +1776,7 @@ setInterval(newFan,9000);
 // venit offline (din magazinul de prestigiu)
 if(S.last && lvl('offline')>0){
   const el=Math.min((Date.now()-S.last)/1000,4*3600), off=perSec()*el*0.1*lvl('offline');
-  if(off>=1){ S.money+=off; S.total+=off; setTimeout(()=>toast('🌙 Cât ai lipsit, ai făcut '+fmt(off)+' lei'),600); }
+  if(off>=1){ S.money+=off; S.total+=off; setTimeout(()=>toast(L('🌙 Cât ai lipsit, ai făcut ','🌙 While you were away, you made ')+fmt(off)+' lei'),600); }
 }
 document.body.classList.toggle('salam',!!S.salam);
 buildShop(); refresh(); scheduleBonus(); scheduleEvent(); requestAnimationFrame(tick);

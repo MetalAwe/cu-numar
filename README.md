@@ -41,6 +41,10 @@ Or run it locally: open `index.html` in any modern browser (or serve the folder 
 - Automatic saving to `localStorage`.
 - **CSV save file**: export your progress and import it on another device or browser.
 
+## Languages 🇷🇴 / 🇬🇧
+
+The game is in **Romanian** by default and has a full **English** version: switch with the **EN / RO** button in the top bar or in Settings (progress is kept and the choice is remembered), or open **https://metalawe.github.io/cu-numar/?lang=en**. Song titles, the lei currency and names like Barosan stay Romanian.
+
 ## Demo mode 🛠️
 
 For presentations, open **https://metalawe.github.io/cu-numar/?demo** (or Settings → Mod demo → Pornește).
