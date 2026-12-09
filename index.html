@@ -525,6 +525,7 @@
     <dl class="stats" id="statsList"></dl>
     <div class="setrow"><span>Efecte sonore</span><button class="btn" type="button" id="setSfx"></button></div>
     <div class="setrow"><span>Muzică 8-bit</span><button class="btn" type="button" id="setMusic"></button></div>
+    <div class="setrow"><span>Piesa: <b id="trackName"></b><small class="muted" id="trackMode" style="display:block"></small></span><button class="btn" type="button" id="nextTrack" style="white-space:nowrap">Următoarea ⏭</button></div>
     <div class="setrow" id="rowRhythm" hidden><span>Mod ritm 🍖 <small class="muted">(oprit = fără bonusul x3 la click)</small></span><button class="btn" type="button" id="setRhythm"></button></div>
     <div class="setrow"><span>Salvare ca fișier CSV <small class="muted">(și pe alt dispozitiv)</small></span><span class="csvbtns"><button class="btn" type="button" id="csvOut">Exportă</button> <button class="btn" type="button" id="csvIn">Importă</button></span><input type="file" id="csvFile" accept=".csv,text/csv" hidden></div>
     <div class="setrow"><span>Șterge tot progresul</span><button class="btn danger" type="button" id="reset">Resetează</button></div>
@@ -1026,17 +1027,44 @@ const sfx={
 let musicOn=false, gestured=false, mTimer=null, mStep=0, mNext=0, mGain=null, noiseBuf=null, pulse=null;
 try{ musicOn=localStorage.getItem(KEY+'_music')==='1'; }catch(e){}
 const mf=n=>440*Math.pow(2,n/12);              // n = semitonuri față de A4
-const LEAD=[ // 4 măsuri x 16 pași (null = pauză)
-  [7,null,null,7,8,7,5,null,4,null,1,null,0,null,null,null],
-  [5,null,5,4,5,7,null,8,7,null,5,4,1,null,0,null],
-  [7,null,8,7,5,null,4,null,5,null,4,1,0,null,null,null],
-  [0,1,4,5,7,null,8,7,5,4,1,null,0,null,0,null]];
-const ROOT=[-24,-24,-23,-24];                  // A A Bb A
-const BASS={0:0,3:12,6:7,8:0,11:12,14:7};
-function mNote(type,f,t,dur,vol){
+// Fiecare piesă: 4 măsuri x 16 pași. Note = semitonuri față de A4, '.' = pauză.
+// root = fundamentala basului pe fiecare măsură; bass = {pas: interval}; kick/tek = pașii tobelor (darbuka).
+const TRACKS=[
+ {n:'Hora banilor', bpm:118, w:'p25', orn:0, mode:'la hijaz · ciftetelli',
+  lead:['7 . . 7 8 7 5 . 4 . 1 . 0 . . .','5 . 5 4 5 7 . 8 7 . 5 4 1 . 0 .','7 . 8 7 5 . 4 . 5 . 4 1 0 . . .','0 1 4 5 7 . 8 7 5 4 1 . 0 . 0 .'],
+  root:[-24,-24,-23,-24], bass:{0:0,3:12,6:7,8:0,11:12,14:7}, kick:[0,8], kickAlt:[6], tek:[4,12], fill:[10]},
+ {n:'Șampanie la masa 5', bpm:124, w:'p12', orn:1, mode:'la hijaz · maqsum',
+  lead:['12 . 10 . 8 . 7 . 8 7 5 . 4 . 5 .','7 . . 8 7 5 4 . 1 . 4 5 7 . . .','12 . 13 12 10 . 8 . 10 8 7 . 5 . 4 .','5 4 1 . 0 . . . 4 . 5 . 0 . . .'],
+  root:[-24,-24,-19,-24], bass:{0:0,4:7,8:0,10:12,12:7}, kick:[0,8], tek:[2,6,12], fill:[14,15]},
+ {n:'Telefonul de la Paris', bpm:108, w:'saw', orn:1, mode:'la minor armonic · baladi',
+  lead:['7 . 8 . 7 . 5 . 3 . 5 . 7 . . .','8 . 7 . 5 . 3 . 2 . 3 . 2 . . .','-1 . 2 . 3 . 5 . 7 . 8 . 11 . 12 .','11 . 8 7 8 7 5 3 2 . . . 0 . . .'],
+  root:[-24,-19,-17,-24], bass:{0:0,3:0,6:7,8:12,12:7}, kick:[0,2,8], tek:[6,12], fill:[10,14]},
+ {n:'Mercedes contra BMW', bpm:136, w:'p25', orn:0, mode:'re hijaz · malfuf',
+  lead:['17 . 15 13 12 . 13 12 10 . 9 . 6 . 5 .','5 6 9 10 12 . 12 . 13 12 10 9 10 . . .','12 . . 13 15 . 13 12 13 . 12 10 9 . 10 .','9 . 6 . 5 . . . 9 10 9 6 5 . . .'],
+  root:[-19,-19,-14,-19], bass:{0:0,6:7,8:0,12:7,14:12}, kick:[0,8], tek:[6,12], fill:[14,15]},
+ {n:'Lacrimi de șampanie', bpm:100, w:'saw', orn:1, mode:'mi hijaz · ciftetelli lent',
+  lead:['19 . . . 17 . 15 . 14 . . . 12 . . .','11 . 12 . 14 . 12 11 8 . . . 7 . . .','7 8 11 12 14 . 15 14 12 . 14 . 15 . 17 .','15 14 12 11 12 11 8 . 7 . . . . . . .'],
+  root:[-17,-17,-24,-17], bass:{0:0,3:7,6:12,8:0,11:7,14:12}, kick:[0,6], tek:[4,12], fill:[10,14]},
+ {n:'Fițe în Dubai', bpm:128, w:'p12', orn:0, mode:'la hijaz · manea de club',
+  lead:['12 . 12 13 12 . 10 . 12 . 10 8 7 . . .','8 . 8 10 8 . 7 . 5 . 4 . 5 . . .','4 5 7 8 10 . 8 . 10 12 13 . 12 . . .','13 12 10 8 7 8 7 5 4 . 1 . 0 . . .'],
+  root:[-24,-19,-26,-24], bass:{0:0,2:12,4:0,6:12,8:0,10:12,12:0,14:12}, kick:[0,4,8,12], tek:[4,12], fill:[14]},
+ {n:'Nunta de la Craiova', bpm:140, w:'p25', orn:1, mode:'la hijaz · horă',
+  lead:['0 1 4 5 7 5 4 1 0 1 4 5 7 . . .','8 7 5 4 5 4 1 0 1 . 4 . 0 . . .','7 8 10 12 10 8 7 5 7 8 10 12 13 . 12 .','10 8 7 5 4 5 4 1 0 . . . 0 . . .'],
+  root:[-24,-24,-23,-24], bass:{0:0,4:7,8:0,12:7}, kick:[0,8], tek:[4,12], fill:[14,15]},
+ {n:'Dușmanii mei din bloc', bpm:116, w:'saw', orn:1, mode:'re minor armonic · baladi',
+  lead:['5 . 8 . 10 . 8 7 8 . . . 5 . . .','4 . 5 . 7 . 5 4 1 . . . -2 . . .','-2 1 4 5 7 . 8 . 10 . 8 7 8 . 7 .','5 4 5 7 4 . 1 . 5 . . . . . . .'],
+  root:[-19,-14,-21,-19], bass:{0:0,3:0,6:7,8:12,11:7,14:0}, kick:[0,2,8], tek:[6,12], fill:[10,14,15]},
+];
+const M_LOOPS=4;                                      // de câte ori se repetă o piesă înainte de următoarea
+TRACKS.forEach(tr=>tr.L=tr.lead.map(b=>b.trim().split(/\s+/).map(x=>x==='.'?null:+x)));
+let mTrack=0; try{ mTrack=(+localStorage.getItem(KEY+'_track')||0)%TRACKS.length; }catch(e){}
+let waves={};
+function mNote(type,f,t,dur,vol,orn=0){
   const o=ac.createOscillator(), g=ac.createGain();
-  if(type==='bass') o.type='triangle'; else o.setPeriodicWave(pulse);
-  o.frequency.setValueAtTime(f,t);
+  const w=type==='bass'?'tri':type;
+  if(w==='tri') o.type='triangle'; else if(w==='saw'){ o.type='sawtooth'; vol*=.6; } else o.setPeriodicWave(waves[w]||pulse);
+  if(orn){ o.frequency.setValueAtTime(f*.944,t); o.frequency.exponentialRampToValueAtTime(f,t+.035); }   // ornament: alunecă un semiton de jos, ca un clarinet
+  else o.frequency.setValueAtTime(f,t);
   g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(mGain); o.start(t); o.stop(t+dur+.02);
 }
@@ -1049,15 +1077,23 @@ function mNoise(t,dur,vol,hp){ const s=ac.createBufferSource(), f=ac.createBiqua
   g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   s.connect(f).connect(g).connect(mGain); s.start(t); s.stop(t+dur); }
 function musicStep(t){
-  const s=mStep%16, bar=(mStep>>4)%4; mStep++;
+  if(mStep>0&&mStep%(64*M_LOOPS)===0) nextTrack(false);  // după câteva bucle, următoarea piesă
+  const tr=TRACKS[mTrack], s=mStep%16, bar=(mStep>>4)%4; mStep++;
   if(s%4===0){ mBeats.push(t); if(mBeats.length>6) mBeats.shift(); }   // beat-urile pentru modul ritm
   if(tm.out>0) return;                                   // fără curent, fără muzică
-  const L=LEAD[bar][s]; if(L!=null) mNote('lead',mf(L),t,.2,.05);
-  if(BASS[s]!==undefined) mNote('bass',mf(ROOT[bar]+BASS[s]),t,.22,.13);
-  if(s===0||s===8||(s===6&&bar%2===1)) mKick(t);          // "dum"
-  if(s===4||s===12||(s===10&&bar===3)) mNoise(t,.09,.1,1500); // "tek"
+  const L=tr.L[bar][s];
+  if(L!=null){ let len=1; while(s+len<16&&tr.L[bar][s+len]==null&&len<4) len++;   // notele lungi țin mai mult
+    mNote(tr.w,mf(L),t,.12+len*.07,.05,tr.orn&&len>1); }
+  if(tr.bass[s]!==undefined) mNote('bass',mf(tr.root[bar]+tr.bass[s]),t,.22,.13);
+  if(tr.kick.includes(s)||(tr.kickAlt&&bar%2===1&&tr.kickAlt.includes(s))) mKick(t);   // "dum"
+  if(tr.tek.includes(s)||(bar===3&&tr.fill.includes(s))) mNoise(t,.09,.1,1500);         // "tek"
   if(s%2===0||hype>30) mNoise(t,.03,s%4===0?.05:.03,7000);    // hi-hat, 16-ime la hype mare
-  if(hype>70) mNote('arp',mf(ROOT[bar]+24+[0,4,7,12][s%4]),t,.08,.025); // arpegiu
+  if(hype>70) mNote('p12',mf(tr.root[bar]+24+[0,4,7,12][s%4]),t,.08,.025); // arpegiu
+}
+function nextTrack(manual=true){
+  mTrack=(mTrack+1)%TRACKS.length; mStep=0;
+  try{ localStorage.setItem(KEY+'_track',mTrack); }catch(e){}
+  soundLabels(); if(manual&&musicOn) toast(`🎵 Acum cântă: ${TRACKS[mTrack].n}`);
 }
 function startMusic(){
   if(mTimer||!musicOn||!gestured) return;
@@ -1068,20 +1104,24 @@ function startMusic(){
     const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
     const N=32, re=new Float32Array(N), im=new Float32Array(N), duty=.25; // undă pătrată 25% (sunet NES)
     for(let n=1;n<N;n++){ re[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*duty); im[n]=2/(n*Math.PI)*(1-Math.cos(n*Math.PI*duty)); }
-    pulse=a.createPeriodicWave(re,im);
+    pulse=a.createPeriodicWave(re,im); waves.p25=pulse;
+    const r2=new Float32Array(N), i2=new Float32Array(N), d2=.125;     // 12,5%: mai nazal, ca o zurna
+    for(let n=1;n<N;n++){ r2[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*d2); i2[n]=2/(n*Math.PI)*(1-Math.cos(n*Math.PI*d2)); }
+    waves.p12=a.createPeriodicWave(r2,i2);
   }
   mNext=a.currentTime+.08; mStep=0;
   mTimer=setInterval(()=>{
     if(!ac) return;
     if(mNext<ac.currentTime-.2) mNext=ac.currentTime+.05;      // recuperare după lag
-    while(mNext<ac.currentTime+.15){ musicStep(mNext); mNext+=60/(118+hype*.25)/4; }
+    while(mNext<ac.currentTime+.15){ musicStep(mNext); mNext+=60/(TRACKS[mTrack].bpm+hype*.25)/4; }
   },30);
 }
 function stopMusic(){ clearInterval(mTimer); mTimer=null; mBeats=[]; }
 function soundLabels(){
   $('mute').textContent=muted?'🔇':'🔊'; $('mute').setAttribute('aria-pressed',String(!muted));
   $('mute').title=muted?'Efecte sonore: oprite':'Efecte sonore: pornite';
-  $('music').setAttribute('aria-pressed',String(musicOn)); $('music').title=musicOn?'Muzică: pornită':'Muzică: oprită';
+  $('music').setAttribute('aria-pressed',String(musicOn)); $('music').title=musicOn?`Muzică: pornită · ${TRACKS[mTrack].n}`:'Muzică: oprită';
+  set($('trackName'),TRACKS[mTrack].n); set($('trackMode'),TRACKS[mTrack].mode);
   $('setSfx').textContent=muted?'Oprite':'Pornite'; $('setMusic').textContent=musicOn?'Pornită':'Oprită';
 }
 function setMute(m){ muted=m; if(m) stopMusic(); else startMusic(); soundLabels();
@@ -1093,6 +1133,7 @@ function toggleMusic(){
 }
 $('mute').onclick=$('setSfx').onclick=()=>{ setMute(!muted); if(!muted) sfx.buy(); };
 $('music').onclick=$('setMusic').onclick=toggleMusic;
+$('nextTrack').onclick=()=>nextTrack(true);
 setMute(muted);
 // browserele cer un gest al utilizatorului înainte de sunet: pornește muzica salvată la primul click/tastă
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{ if(!gestured){ gestured=true; startMusic(); } },{once:true}));
