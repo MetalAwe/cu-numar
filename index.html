@@ -63,6 +63,7 @@
   .card{background:var(--panel);border:1px solid rgba(255,213,74,.28);border-radius:var(--radius);padding:18px;
     box-shadow:0 10px 40px rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   .stagecard{position:sticky;top:76px;text-align:center}
+  @media (min-width:821px){ .stagecard{max-height:calc(100vh - 94px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent} }
   .panel{position:sticky;top:76px;display:flex;flex-direction:column;max-height:calc(100vh - 94px);padding:0;overflow:hidden}
 
   /* ---------- Scena ---------- */
@@ -248,7 +249,8 @@
   .stats{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:6px 0 14px;font-size:.9rem}
   .stats dd{margin:0;font-weight:800;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
   .stats dt{color:var(--muted)}
-  .setrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .csvbtns{display:inline-flex;gap:6px;flex:none}
+  .setrow{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
   footer{text-align:center;color:var(--muted);font-size:.78rem;padding:4px 16px 70px}
   /* tricolorul desenat în CSS: emoji-ul 🇷🇴 apare ca „RO” pe Windows */
   .flag{display:inline-block;width:1.5em;height:1em;margin-left:.35em;vertical-align:-.15em;border-radius:2px;
@@ -315,10 +317,37 @@
   /* la prima deschidere microfonul „respiră”, ca să fie clar ce se apasă */
   #mic.nudge{animation:nudge 1.6s cubic-bezier(.16,1,.3,1) infinite}
   @keyframes nudge{0%,100%{transform:none}50%{transform:scale(1.07)}}
+  /* ---------- Păcănele ---------- */
+  .paca{margin-top:10px;border-radius:14px;background:var(--panel2);border:1px solid rgba(255,213,74,.3);text-align:left}
+  .paca>summary{cursor:pointer;padding:10px 14px;font-weight:900;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+  .paca>summary::-webkit-details-marker{display:none}
+  .paca>summary::after{content:"▾";margin-left:auto;color:var(--gold);transition:transform .2s}
+  .paca[open]>summary::after{transform:rotate(180deg)}
+  .paca>summary small{color:var(--muted);font-weight:600;font-size:.76rem}
+  .paca[open]{padding-bottom:14px}
+  .paca[open]>:not(summary){margin-left:14px;margin-right:14px}
+  .paca .reels{margin-top:8px}
+  .pmoney{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px;font-size:.9rem;color:var(--muted)}
+  .pmoney b{font-size:1.25rem;color:var(--gold);font-variant-numeric:tabular-nums}
+  .reels{display:flex;gap:10px;justify-content:center;margin:12px 0 8px;padding:14px;border-radius:18px;background:linear-gradient(180deg,#3a0f2e,#1a0430);border:1px solid rgba(255,213,74,.45)}
+  .reel{flex:1;max-width:96px;height:96px;border-radius:14px;display:grid;place-items:center;font-size:52px;line-height:1;background:#10021c;border:2px solid rgba(255,255,255,.14);overflow:hidden}
+  .reel.spin{filter:blur(1.2px)}
+  .reel.win{border-color:var(--gold);background:rgba(255,213,74,.14)}
+  .pmsg{min-height:2.7em;margin:6px 0 8px;text-align:center;font-weight:800;line-height:1.35}
+  .pmsg.w{color:var(--green)} .pmsg.l{color:#ff9aa6}
+  .pbets{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;font-size:.85rem}
+  .pbet{margin:2px 0 10px;text-align:center;font-size:.9rem;color:var(--muted)}
+  .pbet b{color:#fff;font-variant-numeric:tabular-nums}
+  #pSpin{margin-top:6px}
+  .ptable{margin:10px 0 0;font-size:.82rem}
+  .ptable summary{cursor:pointer;color:var(--cyan);font-weight:800;width:max-content}
+  .ptable ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+  .ptable li{display:flex;justify-content:space-between;gap:8px}
   .skip{position:absolute;left:-999px;top:8px;z-index:60;padding:8px 14px;border-radius:10px;background:var(--gold);color:#2a0840;font-weight:900;text-decoration:none}
   .skip:focus{left:12px}
   .tab svg{flex:none}
   @media (max-width:420px){
+    .icon{width:34px;height:34px;border-radius:10px;font-size:.95rem} .tools{gap:4px;margin-left:6px}
     .tabs{gap:2px;padding:8px 6px 0}
     .tab{font-size:.8rem;padding:10px 2px;gap:4px;min-width:0}
     .item{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:9px 10px 11px 8px;min-height:64px}
@@ -355,6 +384,16 @@
       <span class="pill" title="Câștig pe click">👆 <b id="cpc">1</b> /click</span>
     </div>
     <div class="stage"><div class="spot"></div><div class="salring"></div><button id="mic" type="button" aria-label="Cântă (tasta Space)">🎤</button></div>
+        <details class="paca" id="paca">
+      <summary>🎰 Păcănele de la colț <small>mizezi lei, câștigi (sau pierzi) pe loc</small></summary>
+      <div class="pmoney"><span>Banii tăi</span><b id="pMoney">0</b></div>
+      <div class="reels" aria-live="polite"><div class="reel" id="r0">🎤</div><div class="reel" id="r1">💎</div><div class="reel" id="r2">🍒</div></div>
+      <div class="pmsg" id="pMsg"></div>
+      <div class="pbets"><span>Miza:</span><div class="seg" id="pBets"><button type="button" data-p="0.1" class="on">10%</button><button type="button" data-p="0.25">25%</button><button type="button" data-p="0.5">50%</button><button type="button" data-p="1">TOT 🔥</button></div></div>
+      <div class="pbet">Mizezi <b id="pBetAmt">0</b> lei</div>
+      <button class="primary" id="pSpin" type="button">Învârte!</button>
+      <details class="ptable"><summary>Tabela de câștiguri</summary><ul id="pTable"></ul><p class="note">Două simboluri la fel (oriunde) dau x1,5 din miză. Câștigurile de aici nu se numără la rang și la discuri de platină, doar îți umflă (sau îți golesc) portofelul.</p></details>
+    </details>
     <div class="combo" id="combo" aria-live="off" hidden></div>
     <div class="hypehead"><span>🔥 HYPE</span><span id="hypelbl">Dă click rapid!</span></div>
     <div class="hype" role="progressbar" aria-label="Hype" aria-valuemin="0" aria-valuemax="100"><div id="hypebar"></div></div>
@@ -444,6 +483,7 @@
     <div class="setrow"><span>Efecte sonore</span><button class="btn" type="button" id="setSfx"></button></div>
     <div class="setrow"><span>Muzică 8-bit</span><button class="btn" type="button" id="setMusic"></button></div>
     <div class="setrow" id="rowRhythm" hidden><span>Mod ritm 🍖 <small class="muted">(oprit = fără bonusul x3 la click)</small></span><button class="btn" type="button" id="setRhythm"></button></div>
+    <div class="setrow"><span>Salvare ca fișier CSV <small class="muted">(și pe alt dispozitiv)</small></span><span class="csvbtns"><button class="btn" type="button" id="csvOut">Exportă</button> <button class="btn" type="button" id="csvIn">Importă</button></span><input type="file" id="csvFile" accept=".csv,text/csv" hidden></div>
     <div class="setrow"><span>Șterge tot progresul</span><button class="btn danger" type="button" id="reset">Resetează</button></div>
     <div class="dlgbtns"><button class="btn" value="close">Închide</button></div>
   </form>
@@ -586,6 +626,12 @@ const achs = [
   {ic:'🗣️', n:'Prieten la cataramă cu Barosan (50 de ori)', c:s=>(s.kTaps||0)>=50},
   {ic:'😴', n:'L-ai lăsat pe Barosan să doarmă', c:s=>(s.kSleep||0)>=1},
   {ic:'🤤', n:'Barosan a văzut 5 shaorme de aur', c:s=>(s.kShaw||0)>=5},
+  // Păcănele
+  {ic:'🎰', n:'Prima învârtire la păcănele', c:s=>(s.spins||0)>=1},
+  {ic:'🍒', n:'50 de învârtiri la păcănele', c:s=>(s.spins||0)>=50},
+  {ic:'🎤', n:'Jackpot: trei microfoane la păcănele', c:s=>(s.jackpots||0)>=1},
+  {ic:'💸', n:'Ai pierdut TOT la păcănele (all-in)', c:s=>(s.allinLost||0)>=1},
+  {ic:'🤑', n:'Un milion câștigat dintr-o singură învârtire', c:s=>(s.slotBest||0)>=1e6},
 ];
 
 // ---------- Îmbunătățiri pentru elementele din magazin ----------
@@ -640,7 +686,8 @@ const ups=items.flatMap(it=>UP_AT.map((at,t)=>{ const x=(UP_TXT[it.id]||[])[t]||
 
 // ---------- Stare ----------
 const KEY='manele_tycoon_v1';
-let S = {money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,up:{},kTaps:0,kSleep:0,kShaw:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0};
+const mkS=()=>({money:0,total:0,clicks:0,bonuses:0,own:{},ach:{},disc:0,base:0,resets:0,pu:{},spent:0,up:{},kTaps:0,kSleep:0,kShaw:0,spins:0,jackpots:0,allinLost:0,slotBest:0,last:0,events:0,badEv:0,hit100:0,salam:0,rhythm:1,bestCombo:0});
+let S = mkS();
 try{ const l=JSON.parse(localStorage.getItem(KEY)); if(l) S={...S,...l}; }catch(e){}
 let hype=0, multTimer=0, mult=1, last=performance.now();
 let tm={click:0,cps:0,disc:0,out:0,weak:0}; // timere pentru evenimente (secunde rămase)
@@ -777,6 +824,7 @@ function refresh(){
     r.d.setAttribute('aria-label',r.d.getAttribute('aria-label')+', recomandat'); }
   set($('bShop'),afford+upAfford?String(afford+upAfford):'');
   set($('dkMoney'),fmt(S.money)); set($('dkCpc'),fmt(cpc));
+  if($('paca').open&&!pBusy) pUpd();
   $('mic').classList.toggle('nudge',S.clicks===0);
 
   // prestigiu
@@ -1029,6 +1077,7 @@ $('mic').addEventListener('click',e=>{
 // Space = cântă oriunde (fără auto-repeat la ținut apăsat), mai puțin în dialoguri
 addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#paca')) return;   // în păcănele, Space apasă butonul focusat
   if(e.code==='KeyB'){ if(!e.repeat&&bestPick&&curTab==='shop') buy(bestPick,qtyFor(bestPick)); return; }   // B = cumpără rândul recomandat
   if(e.code!=='Space') return;
   e.preventDefault(); if(!e.repeat) $('mic').click();
@@ -1186,10 +1235,95 @@ $('setRhythm').onclick=()=>{ S.rhythm=S.rhythm?0:1; combo=0; refresh(); save(); 
 $('settingsBtn').onclick=()=>{
   const st=[['Lei câștigați în total',fmt(S.total)],['Lei câștigați în runda asta',fmt(Math.max(0,S.total-S.base))],['Click-uri',S.clicks.toLocaleString('ro-RO')],
     ['Shaorme de aur 🌯 prinse',S.bonuses],['Întâmplări la petrecere',S.events],['Albume lansate',S.resets],['Discuri de platină',S.disc],
-    ['Barosan: bonus la venit','+'+Math.round(kStageOf(S.total)*K_BONUS*100)+'%'],['Discuții cu Barosan',S.kTaps||0],['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
+    ['Barosan: bonus la venit','+'+Math.round(kStageOf(S.total)*K_BONUS*100)+'%'],['Discuții cu Barosan',S.kTaps||0],['Învârtiri la păcănele 🎰',S.spins||0],['Realizări',Object.keys(S.ach).length+'/'+achs.length]];
   if(S.salam) st.push(['Cel mai bun combo pe ritm 🍖',S.bestCombo||0]);
   $('statsList').innerHTML=st.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('settings').showModal();
+};
+// ---------- Păcănele ----------
+// [simbol, pondere (din 100), multiplicator la 3 la fel]. Revenire medie ~91%, deci pe termen lung pierzi, dar tragi și jackpoturi.
+const SLOTS=[['🍒',30,3],['🍋',24,4],['🔔',18,6],['🌯',12,10],['🍖',8,20],['💎',5,50],['🎤',3,150]];
+const PAIR_X=1.5;
+let pPct=.1, pBusy=false;
+const slotPick=()=>{ let x=Math.random()*100; for(const s of SLOTS){ if((x-=s[1])<0) return s; } return SLOTS[0]; };
+const pBetOf=()=>pPct>=1?Math.floor(S.money):Math.max(1,Math.floor(S.money*pPct));
+function pUpd(){
+  set($('pMoney'),fmt(S.money)+' lei'); const bet=pBetOf(), ok=!pBusy&&S.money>=1&&bet>=1&&bet<=S.money;
+  set($('pBetAmt'),fmt(Math.max(0,bet))); $('pSpin').disabled=!ok;
+  [...$('pBets').children].forEach(b=>b.disabled=pBusy);
+}
+function pMsg(t,cls=''){ const m=$('pMsg'); m.textContent=t; m.className='pmsg '+cls; }
+$('pTable').innerHTML=SLOTS.map(x=>`<li><span>${x[0]}${x[0]}${x[0]}</span><b>x${x[2]}</b></li>`).join('');
+pMsg('Trei la fel câștigi mult. Două la fel te scot în câștig. Altfel, pa banii.');
+$('paca').addEventListener('toggle',()=>{ if($('paca').open) pUpd(); });
+pUpd();
+$('pBets').onclick=e=>{ const b=e.target.closest('button'); if(!b||pBusy) return; pPct=+b.dataset.p;
+  [...$('pBets').children].forEach(x=>x.classList.toggle('on',x===b)); pUpd(); };
+$('pSpin').onclick=()=>{
+  const bet=pBetOf(); if(pBusy||bet<1||bet>S.money){ sfx.no(); return; }
+  const allIn=pPct>=1; pBusy=true; S.money-=bet; S.spins=(S.spins||0)+1;
+  const res=[slotPick(),slotPick(),slotPick()], reels=[0,1,2].map(i=>$('r'+i));
+  reels.forEach(r=>{ r.classList.remove('win'); r.classList.add('spin'); });
+  pMsg(allIn?'Totul pe roșu… 🔥':'Se învârte…'); pUpd(); refresh();
+  const tick=setInterval(()=>reels.forEach(r=>{ if(r.classList.contains('spin')) r.textContent=slotPick()[0]; }),75);
+  reels.forEach((r,i)=>setTimeout(()=>{ r.classList.remove('spin'); r.textContent=res[i][0]; sfx.click();
+    if(i===2){ clearInterval(tick); pDone(res,bet,allIn,reels); } },700+i*450));
+};
+function pDone(res,bet,allIn,reels){
+  const sy=res.map(x=>x[0]), three=sy[0]===sy[1]&&sy[1]===sy[2];
+  const pair=!three&&(sy[0]===sy[1]||sy[1]===sy[2]||sy[0]===sy[2]);
+  const pay=three?bet*res[0][2]:pair?Math.floor(bet*PAIR_X):0, net=pay-bet;
+  S.money+=pay;   // fără S.total: câștigul de la păcănele nu înseamnă progres real
+  if(net>(S.slotBest||0)) S.slotBest=net;
+  if(three&&sy[0]==='🎤') S.jackpots=(S.jackpots||0)+1;
+  if(pay===0&&allIn) S.allinLost=(S.allinLost||0)+1;
+  if(three) reels.forEach(r=>r.classList.add('win')); else if(pair){ const m=sy.find((x,i)=>sy.indexOf(x)!==i||sy.lastIndexOf(x)!==i); reels.forEach((r,i)=>{ if(sy[i]===m) r.classList.add('win'); }); }
+  if(three){
+    pMsg(sy[0]==='🎤'?`JACKPOT! 🎤🎤🎤 +${fmt(net)} lei!`:`Trei la fel! +${fmt(net)} lei (x${res[0][2]})`,'w');
+    if(res[0][2]>=20){ sfx.prestige(); rain(25,['💶','🎰','⭐','💸']); } else sfx.cash();
+    emote(res[0][2]>=20?'🤩':'😄',3200); if(res[0][2]>=20) say('Ai prins norocul, șefu’!');
+  } else if(pair){ pMsg(`Două la fel: +${fmt(net)} lei`,'w'); sfx.good(); emote('😏',2400); }
+  else { pMsg(allIn?`Ai pierdut TOT: -${fmt(bet)} lei. Barosan nu te cunoaște.`:`Nimic. -${fmt(bet)} lei`,'l'); sfx.bad(); emote('😱',3000);
+    if(allIn||bet>=S.money*.5) say('Vai, banii noștri!'); }
+  pBusy=false; save(); refresh(); pUpd();
+}
+// ---------- Salvare CSV (cheie,valoare) ----------
+function csvExport(){
+  save();
+  const rows=[['cheie','valoare'],['versiune',1]];
+  Object.keys(S).forEach(k=>{ const v=S[k];
+    if(v&&typeof v==='object') Object.keys(v).forEach(kk=>rows.push([k+'.'+kk,v[kk]])); else rows.push([k,v]); });
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'), d=new Date();
+  a.href=URL.createObjectURL(blob); a.download=`cu-numar-salvare-${d.toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('💾 Salvarea a fost descărcată ca CSV');
+}
+// întoarce o stare nouă sau null dacă fișierul nu arată a salvare de-a noastră
+function csvParse(text){
+  const N=mkS(); let n=0, hasTotal=false;
+  text.replace(/^\uFEFF/,'').split(/\r?\n/).forEach(line=>{
+    const i=line.indexOf(','); if(i<1) return;
+    const key=line.slice(0,i).trim().replace(/^"|"$/g,''), val=Number(line.slice(i+1).trim().replace(/^"|"$/g,''));
+    if(!Number.isFinite(val)||val<0) return;
+    const dot=key.indexOf('.');
+    if(dot>0){ const a=key.slice(0,dot), b=key.slice(dot+1);
+      if(Object.hasOwn(N,a)&&N[a]&&typeof N[a]==='object'&&/^[\w:-]+$/.test(b)&&b!=='__proto__'){ N[a][b]=val; n++; } }
+    else if(Object.hasOwn(N,key)&&typeof N[key]!=='object'){ N[key]=val; n++; if(key==='total') hasTotal=true; }
+  });
+  return hasTotal&&n>5?N:null;
+}
+$('csvOut').onclick=csvExport;
+$('csvIn').onclick=()=>$('csvFile').click();
+$('csvFile').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  let N=null; try{ N=f.size<2e6?csvParse(await f.text()):null; }catch(err){}
+  if(!N){ toast('⚠️ Fișierul nu pare o salvare Cu număr'); return; }
+  const ok=await ask('Încarci salvarea din fișier?',
+    `<p>Fișierul conține <b>${fmt(N.total)} lei</b> câștigați în total, <b>${N.disc}</b> discuri de platină și <b>${Object.keys(N.ach).length}</b> realizări.</p>
+     <p class="muted">Progresul de acum este înlocuit. Dacă vrei să-l păstrezi, exportă-l întâi.</p>`,'Încarcă salvarea');
+  if(!ok) return;
+  S=N; save(); removeEventListener('beforeunload',save); location.reload();
 };
 $('reset').onclick=async()=>{
   const ok=await ask('Ștergi tot progresul?','<p>Banii, discurile, upgrade-urile și realizările dispar definitiv. Nu se poate anula.</p>','Da, șterge tot',true);
