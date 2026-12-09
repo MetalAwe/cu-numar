@@ -332,7 +332,7 @@
   .racecv{display:block;width:100%;height:270px;margin-top:6px;border-radius:12px;background:#17121f;border:1px solid rgba(255,255,255,.14);touch-action:manipulation;cursor:pointer}
   .rctl{display:flex;gap:8px;margin-top:8px}
   .rctl .btn{flex:1;font-size:1.15rem;padding:10px}
-  #raceLock{margin:0 14px 12px}
+
   .pmoney{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px;font-size:.9rem;color:var(--muted)}
   .pmoney b{font-size:1.25rem;color:var(--gold);font-variant-numeric:tabular-nums}
   .reels{display:flex;gap:10px;justify-content:center;margin:12px 0 8px;padding:14px;border-radius:18px;background:linear-gradient(180deg,#3a0f2e,#1a0430);border:1px solid rgba(255,213,74,.45)}
@@ -402,7 +402,6 @@
     </details>
     <details class="paca race" id="race" hidden>
       <summary>🏁 Cursa cu BMW-ul <small id="raceSum">ocolește taxiurile, strânge plicurile</small></summary>
-      <p class="note" id="raceLock">🔒 Cumpără un „BMW cu boxe în portbagaj” din magazin ca să deblochezi cursele.</p>
       <div id="raceBody">
         <div class="pmoney"><span>Banii tăi</span><b id="rMoney">0</b></div>
         <canvas class="racecv" id="raceCv" aria-label="Pista de curse: săgeți stânga/dreapta sau atinge jumătatea stângă/dreaptă"></canvas>
@@ -480,6 +479,18 @@
         </ul></details>
         <button class="primary" id="pacaBuy" type="button">Deschide păcănelele · 5 💿</button>
         <small class="note" id="pacaNote"></small>
+      </div>
+      <div class="revo pacac" id="raceCard">
+        <div class="revohead"><span class="revoic">🏁</span><div><b>Cursa cu BMW-ul</b><small>Upgrade special, o singură dată · îndemânare și nervi tari</small></div></div>
+        <details class="revorules"><summary>Cum funcționează?</summary>
+        <ul>
+          <li>Apare o <b>pistă sub microfon</b>: mizezi 10%, 25%, 50% sau <b>TOT</b> din lei.</li>
+          <li>Ocolești taxiuri, autobuze și vaci pe 3 benzi. Rezistă <b>30 de secunde</b> și iei <b>x1,8</b> din miză.</li>
+          <li>Fiecare plic 💰 strâns adaugă 5% din miză, chiar dacă bușești mașina.</li>
+          <li>Câștigurile nu se numără la rang și la discuri de platină.</li>
+        </ul></details>
+        <button class="primary" id="raceBuy" type="button">Deschide cursele · 6 💿</button>
+        <small class="note" id="raceNote"></small>
       </div>
       <h3>Upgrade-uri permanente <small id="pavail"></small></h3>
       <div class="list" id="pshop"></div>
@@ -733,7 +744,7 @@ let tm={click:0,cps:0,disc:0,out:0,weak:0}; // timere pentru evenimente (secunde
 let buyQty=1, newAch=0, rankI=-1;
 // Revoluția Salamului: modul ritm
 let combo=0, lastBeatId=null, lastHit=0, beatPh=0, beatN=0, mBeats=[], lastPulseB=0;
-const REVO_COST=8, PACA_COST=5;
+const REVO_COST=8, PACA_COST=5, RACE_COST=6;
 const pacaOn=()=>!!S.paca||(S.spins||0)>0;   // cine a jucat deja păcănele le păstrează
 function rhythmOn(){ return !!(S.salam&&S.rhythm); }
 
@@ -894,8 +905,12 @@ function refresh(){
   $('pacaBuy').hidden=!!S.paca; $('pacaBuy').disabled=!pacaOk;
   set($('pacaNote'),S.paca?'🎰 Păcănelele sunt deschise: le găsești sub microfon.':pacaOk?'Gata de deschis. Joacă doar cu bani pe care îți permiți să-i pierzi!':`Se deblochează la ${PACA_COST} 💿 de cheltuit (ai ${avail}).`);
   $('paca').hidden=!pacaOn();
-  if((S.own.bmw||0)>0&&!S.bmwRace){ S.bmwRace=1; toast('🏁 Ai BMW! Cursele s-au deblocat sub microfon.'); }
-  $('race').hidden=!S.bmwRace&&S.total<1e5; $('raceBody').hidden=!S.bmwRace; $('raceLock').hidden=!!S.bmwRace;
+  if((S.races||0)>0&&!S.bmwRace) S.bmwRace=1;   // cine a condus deja păstrează cursele
+  const raceOk=!S.bmwRace&&avail>=RACE_COST;
+  $('raceCard').classList.toggle('done',!!S.bmwRace); $('raceCard').classList.toggle('locked',!S.bmwRace&&!raceOk);
+  $('raceBuy').hidden=!!S.bmwRace; $('raceBuy').disabled=!raceOk;
+  set($('raceNote'),S.bmwRace?'🏁 Cursele sunt deschise: pista e sub microfon.':raceOk?'Gata de deschis. Centura pusă, șefu’!':`Se deblochează la ${RACE_COST} 💿 de cheltuit (ai ${avail}).`);
+  $('race').hidden=!S.bmwRace;
   if($('race').open&&S.bmwRace&&!RACE.run) rUpd();
   $('revo').classList.toggle('done',!!S.salam);
   $('revo').classList.toggle('locked',!S.salam&&!revoOk);
@@ -1270,6 +1285,15 @@ $('prestBtn').onclick=async()=>{
 // click pe logo: reflexia trece din nou, mai repede
 $('logo').onclick=()=>{ const l=$('logo'); l.classList.remove('flash'); void l.offsetWidth; l.classList.add('flash');
   tone(1568,.1,'sine',.07); tone(2093,.18,'sine',.07,1,.08); setTimeout(()=>l.classList.remove('flash'),1000); };
+$('raceBuy').onclick=async()=>{
+  if(S.bmwRace||S.disc-S.spent<RACE_COST){ sfx.no(); return; }
+  const ok=await ask('🏁 Deschizi cursele cu BMW-ul?',
+    `<p>Apare o pistă sub microfon: <b>mizezi lei, ocolești traficul 30 de secunde și iei x1,8</b>. Bușești, pierzi miza.</p>
+     <p class="muted">Costă ${RACE_COST} 💿. Câștigurile din curse nu se numără la rang și la discuri de platină.</p>`,'Deschide cursele');
+  if(!ok) return;
+  S.spent+=RACE_COST; S.bmwRace=1; sfx.prestige(); rain(25,['🏁','🚗','💶','💰']); toast('🏁 Pista a apărut sub microfon!');
+  emote('🤩',3000); say('Eu stau în dreapta și dau manele la maxim!'); save(); refresh();
+};
 $('pacaBuy').onclick=async()=>{
   if(S.paca||S.disc-S.spent<PACA_COST){ sfx.no(); return; }
   const ok=await ask('🎰 Deschizi păcănelele?',
